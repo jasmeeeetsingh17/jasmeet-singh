@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { me, resume, projects, experience, skills, education, certificates, tables } from './data.js'
-import { ago, longDate, useDelhiTime, useLive } from './live.js'
+import { ago, longDate, useLive } from './live.js'
 
 const nav = [['Projects', '#projects'], ['Experience', '#experience'], ['Live', '#live'], ['Skills', '#skills'], ['Education', '#education'], ['Contact', '#contact']]
 const btn = 'inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-colors'
@@ -252,19 +252,6 @@ function Waiting() {
   return <p className="mt-4 text-soft">Loading…</p>
 }
 
-function Delhi() {
-  const time = useDelhiTime()
-  const weather = useLive('weather')
-  return (
-    <div>
-      <h3 className="text-2xl">Delhi, now</h3>
-      <p className="mt-4 text-4xl font-extrabold tabular-nums [font-stretch:112%]">{time}</p>
-      {weather && <p className="mt-2 text-xl">{weather.degrees}°C, {weather.sky.toLowerCase()}</p>}
-      {weather && <p className="mt-2 text-[15px] text-soft">Weather by <Ext href="https://open-meteo.com/" className="underline underline-offset-4">Open-Meteo</Ext></p>}
-    </div>
-  )
-}
-
 function Live() {
   const repos = useLive('repos')
   const most = repos?.languages[0]?.[1] ?? 1
@@ -272,7 +259,7 @@ function Live() {
     <section id="live" className="wrap pt-28 lg:pt-40">
       <h2 className={h2}>Live from GitHub</h2>
       <Year />
-      <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+      <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-2">
         <div>
           <h3 className="text-2xl">Latest pushes</h3>
           {repos === undefined && <Waiting />}
@@ -303,7 +290,6 @@ function Live() {
             </ul>
           )}
         </div>
-        <Delhi />
       </div>
     </section>
   )
@@ -344,11 +330,9 @@ function Education() {
       <h2 className={h2}>Education</h2>
       <ul className="mt-12 border-t border-line">
         {education.map((e) => (
-          <li key={e.id} className={`flex justify-between border-b border-line py-6 ${e.score ? 'items-center gap-6' : 'flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6'}`}>
-            <div><h3 className="text-xl sm:text-2xl">{e.name}</h3><p className="mt-1 text-soft">{e.place}</p><p className="text-soft">{e.dates}</p>{e.note && <p className="mt-3 max-w-2xl">{e.note}</p>}</div>
-            {e.score
-              ? <p className="shrink-0 text-right leading-none"><span className="block text-4xl font-extrabold sm:text-6xl">{e.score}</span><span className="mt-1 block text-soft">CGPA</span></p>
-              : <p className="shrink-0 rounded-full bg-hot px-4 py-2 font-semibold text-page">Studying now</p>}
+          <li key={e.id} className="flex items-center justify-between gap-6 border-b border-line py-6">
+            <div><h3 className="text-xl sm:text-2xl">{e.name}</h3><p className="mt-1 text-soft">{e.place}</p><p className="text-soft">{e.dates}</p></div>
+            {e.score && <p className="shrink-0 text-right leading-none"><span className="block text-4xl font-extrabold sm:text-6xl">{e.score}</span><span className="mt-1 block text-soft">CGPA</span></p>}
           </li>
         ))}
       </ul>

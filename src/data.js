@@ -95,11 +95,8 @@ export const skills = {
 
 // `score` is optional: leave it out for a course in progress.
 export const education = [
-  {
-    id: 'mca', name: 'Master of Computer Applications', place: 'Institute of Information Technology & Management (IITM), Janakpuri, New Delhi', dates: '2026 to 2028',
-    note: 'A two-year course. The institute is affiliated to Guru Gobind Singh Indraprastha University, approved by AICTE, and accredited by NBA and NAAC (Grade A).',
-  },
-  { id: 'bca', name: 'Bachelor of Computer Applications', place: 'Guru Gobind Singh Indraprastha University, Delhi', dates: '2023 to 2026', score: '8.73' },
+  { id: 'mca', name: 'Master of Computer Applications', place: 'Institute of Information Technology & Management (IITM), Janakpuri, New Delhi', dates: '2026 to 2028 (current)' },
+  { id: 'bca', name: 'Bachelor of Computer Applications', place: 'MERI College, Guru Gobind Singh Indraprastha University, Delhi', dates: '2023 to 2026', score: '8.73' },
   { id: 'class-12', name: 'Senior secondary (12th)', place: 'Manav Sthali School, Rajender Nagar, Delhi', dates: '2022 to 2023', score: '7.2' },
   { id: 'class-10', name: 'Secondary (10th)', place: 'Manav Sthali School, Rajender Nagar, Delhi', dates: '2020 to 2021', score: '8.8' },
 ]
