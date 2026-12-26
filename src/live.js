@@ -23,25 +23,6 @@ export const sources = {
       }
     },
   },
-  weather: {
-    url: 'https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.21&current=temperature_2m,weather_code&timezone=Asia%2FKolkata',
-    minutes: 15,
-    read: (d) => ({ degrees: Math.round(d.current.temperature_2m), sky: sky(d.current.weather_code) }),
-  },
-}
-
-// WMO weather codes, grouped.
-function sky(code) {
-  if (code === 0) return 'Clear'
-  if (code <= 2) return 'Partly cloudy'
-  if (code === 3) return 'Cloudy'
-  if (code <= 48) return 'Foggy'
-  if (code <= 57) return 'Drizzle'
-  if (code <= 67) return 'Rain'
-  if (code <= 77) return 'Snow'
-  if (code <= 82) return 'Showers'
-  if (code <= 86) return 'Snow'
-  return 'Thunderstorm'
 }
 
 function saved(name) {
@@ -72,16 +53,6 @@ export function useLive(name) {
     return () => { gone = true; clearTimeout(timer); stop.abort() }
   }, [name])
   return data
-}
-
-const clock = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })
-export function useDelhiTime() {
-  const [now, setNow] = useState(() => clock.format(new Date()))
-  useEffect(() => {
-    const t = setInterval(() => setNow(clock.format(new Date())), 1000)
-    return () => clearInterval(t)
-  }, [])
-  return now
 }
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
