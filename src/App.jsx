@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { me, resume, projects, experience, skills, education, certificates, tables } from './data.js'
+import { ago, longDate, useDelhiTime, useLive } from './live.js'
 
-const nav = [['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['Education', '#education'], ['Contact', '#contact']]
+const nav = [['Projects', '#projects'], ['Experience', '#experience'], ['Live', '#live'], ['Skills', '#skills'], ['Education', '#education'], ['Contact', '#contact']]
 const btn = 'inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-colors'
 const primary = `${btn} bg-hot text-page hover:bg-ink`
 const outline = `${btn} border border-soft/60 hover:border-ink hover:bg-ink hover:text-page`
@@ -84,6 +85,7 @@ function Scene3D({ kind, options, value, className = '', children }) {
       import('./scenes.js').then(({ mountScene }) => mountScene(canvas.current, kind, {
         ...latest.current.options,
         onPick: (id) => latest.current.options.onPick?.(id),
+        onHover: (id) => latest.current.options.onHover?.(id),
         still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       })).then((s) => {
         if (gone) { s.destroy(); return }
@@ -223,6 +225,90 @@ function Experience() {
   )
 }
 
+function Year() {
+  const year = useLive('year')
+  const [day, setDay] = useState(null)
+  if (year === null || (year && !year.days.length)) return null
+  const d = year && day !== null ? year.days[day] : null
+  return (
+    <div className="mt-10 overflow-hidden rounded-3xl bg-panel">
+      <p className="px-7 pt-7 text-xl sm:px-10 sm:pt-10">
+        <span className="block text-6xl font-extrabold [font-stretch:125%] sm:text-8xl">{year ? year.total : '…'}</span>
+        contributions on GitHub in the last year
+      </p>
+      <div className="h-64 sm:h-96">{year && <Scene3D kind="city" options={{ days: year.days, onHover: setDay }} className="h-full" />}</div>
+      <p className="min-h-14 px-7 pb-7 text-soft sm:px-10">
+        {d ? <><span className="font-semibold text-ink">{longDate(d.date)}:</span> {d.count === 0 ? 'no contributions' : `${d.count} ${d.count === 1 ? 'contribution' : 'contributions'}`}</> : <><span className="md:hidden">These are the latest months. </span>Each block is one day. Point at one or tap it to see the date.</>}
+      </p>
+    </div>
+  )
+}
+
+function Down() {
+  return <p className="mt-4 text-soft">GitHub isn’t answering right now. <Ext href={me.github} className="font-semibold text-ink underline underline-offset-4">See my profile</Ext></p>
+}
+
+function Waiting() {
+  return <p className="mt-4 text-soft">Loading…</p>
+}
+
+function Delhi() {
+  const time = useDelhiTime()
+  const weather = useLive('weather')
+  return (
+    <div>
+      <h3 className="text-2xl">Delhi, now</h3>
+      <p className="mt-4 text-4xl font-extrabold tabular-nums [font-stretch:112%]">{time}</p>
+      {weather && <p className="mt-2 text-xl">{weather.degrees}°C, {weather.sky.toLowerCase()}</p>}
+      {weather && <p className="mt-2 text-[15px] text-soft">Weather by <Ext href="https://open-meteo.com/" className="underline underline-offset-4">Open-Meteo</Ext></p>}
+    </div>
+  )
+}
+
+function Live() {
+  const repos = useLive('repos')
+  const most = repos?.languages[0]?.[1] ?? 1
+  return (
+    <section id="live" className="wrap pt-28 lg:pt-40">
+      <h2 className={h2}>Live from GitHub</h2>
+      <Year />
+      <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-2 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+        <div>
+          <h3 className="text-2xl">Latest pushes</h3>
+          {repos === undefined && <Waiting />}
+          {repos === null && <Down />}
+          {repos && (
+            <ul className="mt-4 border-t border-line">
+              {repos.latest.map((r) => (
+                <li key={r.name} className="flex flex-wrap items-center justify-between gap-x-6 border-b border-line py-2">
+                  <Ext href={r.url} className="flex min-h-11 items-center font-semibold break-all underline underline-offset-4 hover:text-hot">{r.name}</Ext>
+                  <span className="text-soft">{ago(r.pushed)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <h3 className="text-2xl">Main languages</h3>
+          {repos === undefined && <Waiting />}
+          {repos === null && <Down />}
+          {repos && (
+            <ul className="mt-5 space-y-4">
+              {repos.languages.map(([name, n]) => (
+                <li key={name}>
+                  <p className="flex justify-between gap-4"><span className="font-semibold">{name}</span><span className="text-soft">{n} {n === 1 ? 'repo' : 'repos'}</span></p>
+                  <div className="mt-1.5 h-2.5 rounded-full bg-panel"><div className="h-full rounded-full bg-hot" style={{ width: `${(n / most) * 100}%` }} /></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Delhi />
+      </div>
+    </section>
+  )
+}
+
 function Skills() {
   const [skill, setSkill] = useState('React.js')
   const uses = projects.filter((p) => p.skills.includes(skill))
@@ -330,7 +416,7 @@ export default function App() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-hot focus:p-3 focus:text-page">Skip to content</a>
       <Header />
-      <main id="main"><Hero /><Projects /><Experience /><Skills /><Education /><Contact /></main>
+      <main id="main"><Hero /><Projects /><Experience /><Live /><Skills /><Education /><Contact /></main>
       <footer className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-soft"><p>Jasmeet Singh, Delhi, India</p><a href="#top" className="flex min-h-11 items-center underline underline-offset-4 hover:text-ink">Back to top</a></footer>
     </>
   )
