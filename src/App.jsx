@@ -258,9 +258,11 @@ function Education() {
       <h2 className={h2}>Education</h2>
       <ul className="mt-12 border-t border-line">
         {education.map((e) => (
-          <li key={e.id} className="flex items-center justify-between gap-6 border-b border-line py-6">
-            <div><h3 className="text-xl sm:text-2xl">{e.name}</h3><p className="mt-1 text-soft">{e.place}</p><p className="text-soft">{e.dates}</p></div>
-            <p className="shrink-0 text-right leading-none"><span className="block text-4xl font-extrabold sm:text-6xl">{e.score}</span><span className="mt-1 block text-soft">CGPA</span></p>
+          <li key={e.id} className={`flex justify-between border-b border-line py-6 ${e.score ? 'items-center gap-6' : 'flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6'}`}>
+            <div><h3 className="text-xl sm:text-2xl">{e.name}</h3><p className="mt-1 text-soft">{e.place}</p><p className="text-soft">{e.dates}</p>{e.note && <p className="mt-3 max-w-2xl">{e.note}</p>}</div>
+            {e.score
+              ? <p className="shrink-0 text-right leading-none"><span className="block text-4xl font-extrabold sm:text-6xl">{e.score}</span><span className="mt-1 block text-soft">CGPA</span></p>
+              : <p className="shrink-0 rounded-full bg-hot px-4 py-2 font-semibold text-page">Studying now</p>}
           </li>
         ))}
       </ul>
