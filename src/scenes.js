@@ -86,7 +86,7 @@ export async function mountScene(canvas, kind, options = {}) {
   scene.add(key)
   const camera = new PerspectiveCamera(28, 1, 0.1, 100)
   const item = { canvas, scene, camera, ctx: canvas.getContext('2d'), pointer: new Vector2(), visible: false, still: options.still }
-  const built = kinds[kind](scene, camera, options, () => { if (item.still) step(item, 1) })
+  const built = kinds[kind](scene, camera, { ...options, narrow: canvas.clientWidth < 700 }, () => { if (item.still) step(item, 1) })
   item.update = built.update
   items.add(item)
 
@@ -99,12 +99,19 @@ export async function mountScene(canvas, kind, options = {}) {
     while (o && !o.userData.id) o = o.parent
     return o?.userData.id ?? null
   }
+  // Scenes made of many blocks report the block under the pointer instead of a named object.
+  const probe = (e) => {
+    const r = canvas.getBoundingClientRect()
+    ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera)
+    options.onHover?.(e.target === canvas ? built.probe(ray) : null)
+  }
   let down = null
   const onMove = (e) => {
     if (!item.visible) return
     const r = canvas.getBoundingClientRect()
     item.pointer.set(clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1.5, 1.5), clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1.5, 1.5))
     if (down) { built.drag?.(e.clientX - down.px, e.clientY - down.py); down.px = e.clientX; down.py = e.clientY } else if (e.target === canvas && built.targets) canvas.style.cursor = pick(e) ? 'pointer' : 'grab'
+    if (built.probe && e.pointerType === 'mouse') probe(e)
     if (item.still) step(item, 1)
   }
   const onDown = (e) => { down = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY } }
@@ -112,6 +119,7 @@ export async function mountScene(canvas, kind, options = {}) {
     if (down && e.type === 'pointerup' && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) {
       const id = pick(e)
       if (id) options.onPick?.(id)
+      if (built.probe) probe(e)
     }
     down = null
   }
@@ -409,6 +417,73 @@ const kinds = {
           w.s.material.opacity = Math.max(w.level * 0.9, 0.12 + depth * depth * 0.88)
           w.s.material.color.copy(w.s.userData.id ? white : grey).lerp(orange, w.level)
         })
+      },
+    }
+  },
+
+  // A year of GitHub activity as a city: one block per day, one row per weekday.
+  city(scene, camera, { days, narrow, still }) {
+    const lead = new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
+    const slots = days.map((d, i) => ({ ...d, i, week: Math.floor((i + lead) / 7), day: (i + lead) % 7 }))
+    const weeks = slots.at(-1).week + 1
+    const from = narrow ? Math.max(0, weeks - 24) : 0 // phones show the latest months
+    const shown = slots.filter((s) => s.week >= from)
+    const wide = weeks - from
+    const gap = 0.34
+    const most = Math.max(4, ...shown.map((s) => s.count))
+    const city = new Group()
+    scene.add(city)
+    const blocks = new InstancedMesh(new BoxGeometry(0.28, 1, 0.28), new MeshStandardMaterial({ roughness: 0.42, metalness: 0.15 }), shown.length)
+    blocks.frustumCulled = false
+    const tones = ['#2b2f38', '#8a3a22', '#c04a29', '#ee5630', '#ff7a4d'].map((c) => new Color(c))
+    const white = new Color('#ffffff')
+    shown.forEach((s, k) => blocks.setColorAt(k, tones[s.level] ?? tones[4]))
+    city.add(blocks)
+    const ground = new Mesh(new RoundedBoxGeometry(wide * gap + 0.4, 0.16, 7 * gap + 0.4, 3, 0.06), metal())
+    ground.position.y = -0.08
+    city.add(ground)
+    const heat = glow(9)
+    heat.position.set(0, -0.6, -2.5)
+    heat.scale.set(wide * gap * 1.1, 6, 1)
+    heat.material.opacity = 0.3
+    scene.add(heat)
+    const o = new Object3D()
+    let rise = still ? 1 : 0
+    let hover = -1
+    let turn = 0
+    return {
+      drag(dx) { turn = clamp(turn + dx * 0.004, -0.7, 0.7) },
+      probe(ray) {
+        blocks.computeBoundingSphere()
+        const hit = ray.intersectObject(blocks)[0]
+        const next = hit ? hit.instanceId : -1
+        if (next !== hover) {
+          if (hover >= 0) blocks.setColorAt(hover, tones[shown[hover].level] ?? tones[4])
+          if (next >= 0) blocks.setColorAt(next, white)
+          blocks.instanceColor.needsUpdate = true
+          hover = next
+        }
+        return next >= 0 ? shown[next].i : null
+      },
+      fit(aspect) {
+        const far = Math.max(9, (wide * gap * 1.2 + 1.6) / (2 * Math.tan((14 * Math.PI) / 180) * aspect))
+        camera.position.set(0, far * 0.5, far * 0.9)
+        camera.lookAt(0, 0.55, 0)
+      },
+      update({ dt, pointer, progress: p }) {
+        rise += (clamp((p - 0.25) / 0.6, 0, 1) - rise) * follow(dt, still ? 99 : 3)
+        turn += (0 - turn) * follow(dt, 0.6)
+        city.rotation.y += (-0.2 + pointer.x * 0.1 + turn - city.rotation.y) * follow(dt, still ? 99 : 4)
+        shown.forEach((s, k) => {
+          // The city goes up from left to right.
+          const t = clamp(rise * 2 - (s.week - from) / wide, 0, 1)
+          const h = 0.07 + (s.count ? 0.25 + Math.sqrt(s.count / most) * 2.1 : 0) * t * t * (3 - 2 * t)
+          o.position.set((s.week - from - (wide - 1) / 2) * gap, h / 2, (s.day - 3) * gap)
+          o.scale.set(1, h, 1)
+          o.updateMatrix()
+          blocks.setMatrixAt(k, o.matrix)
+        })
+        blocks.instanceMatrix.needsUpdate = true
       },
     }
   },
