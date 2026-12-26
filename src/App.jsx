@@ -7,6 +7,8 @@ const primary = `${btn} bg-hot text-page hover:bg-ink`
 const outline = `${btn} border border-soft/60 hover:border-ink hover:bg-ink hover:text-page`
 const h2 = 'text-4xl sm:text-6xl'
 const labels = { live: 'Open live site', code: 'View code', frontend: 'Frontend code', backend: 'Backend code' }
+const allSkills = Object.values(skills).flat()
+const usable = allSkills.filter((s) => projects.some((p) => p.skills.includes(s)))
 const layers = ['Interface', 'API', 'Database']
 
 function Ext({ href, className = '', children }) {
@@ -66,14 +68,65 @@ function Hero() {
   )
 }
 
-function Shot({ image }) {
+// Loads a 3D scene when it is close to the screen. `children` shows until then, and stays if 3D isn't available.
+function Scene3D({ kind, options, value, className = '', children }) {
+  const canvas = useRef(null)
+  const scene = useRef(null)
+  const latest = useRef({ options, value })
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => { latest.current = { options, value } })
+  useEffect(() => {
+    let gone = false
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      near.disconnect()
+      import('./scenes.js').then(({ mountScene }) => mountScene(canvas.current, kind, {
+        ...latest.current.options,
+        onPick: (id) => latest.current.options.onPick?.(id),
+        still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      })).then((s) => {
+        if (gone) { s.destroy(); return }
+        scene.current = s
+        if (latest.current.value) s.set(latest.current.value)
+        setReady(true)
+      }).catch(() => { if (!gone) setFailed(true) })
+    }, { rootMargin: '600px' })
+    near.observe(canvas.current)
+    return () => { gone = true; near.disconnect(); scene.current?.destroy(); scene.current = null }
+  }, [kind])
+  useEffect(() => { if (value) scene.current?.set(value) }, [value])
+  if (failed && !children) return null
+  return (
+    <div className={`relative ${className}`}>
+      {children && <div className={`transition-opacity duration-500 ${ready ? 'opacity-0' : ''}`}>{children}</div>}
+      <canvas ref={canvas} aria-hidden="true" className={`stage absolute inset-0 size-full ${ready ? 'on' : ''}`} />
+    </div>
+  )
+}
+
+function Laptop({ image, turn }) {
+  return (
+    <Scene3D kind="laptop" options={{ image: image.src, turn }} className="lg:-my-6">
+      <img src={image.src} alt={image.alt} width="1360" height="850" loading="lazy" className="h-auto w-full rounded-2xl border border-line" />
+    </Scene3D>
+  )
+}
+
+// Leans a card toward the pointer. Its children sit at different depths.
+function Tilt({ className = '', children }) {
   function move(e) {
     if (e.pointerType !== 'mouse') return
     const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`)
-    e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 8}deg`)
+    const x = (e.clientX - r.left) / r.width
+    const y = (e.clientY - r.top) / r.height
+    const card = e.currentTarget.firstChild.style
+    card.setProperty('--ry', `${(x - 0.5) * 14}deg`)
+    card.setProperty('--rx', `${(0.5 - y) * 12}deg`)
+    card.setProperty('--x', `${x * 100}%`)
+    card.setProperty('--y', `${y * 100}%`)
   }
-  return <div className="tilt" onPointerMove={move}><img src={image.src} alt={image.alt} width="1360" height="850" loading="lazy" className="shot h-auto w-full rounded-2xl border border-line" /></div>
+  return <div className="tilt h-full" onPointerMove={move}><div className={`tilt-card h-full ${className}`}>{children}</div></div>
 }
 
 function Schema() {
@@ -81,7 +134,9 @@ function Schema() {
   const t = tables.find((x) => x.name === active)
   const usedBy = tables.filter((x) => x.links.includes(active)).map((x) => x.name)
   return (
-    <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-line bg-page sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="overflow-hidden rounded-lg border border-line bg-page">
+    <Scene3D kind="database" value={active} options={{ tables, onPick: setActive }} className="h-56 border-b border-line sm:h-80" />
+    <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div role="group" aria-label="Database tables" className="flex flex-wrap gap-2 p-4 sm:flex-col sm:p-6">
         {tables.map(({ name }) => {
           const related = t.links.includes(name) || usedBy.includes(name)
@@ -107,6 +162,7 @@ function Schema() {
         </ul>
       </div>
     </div>
+    </div>
   )
 }
 
@@ -114,16 +170,16 @@ function Projects() {
   return (
     <section id="projects" className="wrap pt-24 lg:pt-36">
       <h2 className={h2}>Projects</h2>
-      {projects.filter((p) => p.featured).map((p) => (
+      {projects.filter((p) => p.featured).map((p, i) => (
         <article key={p.id} id={p.id} className="rise mt-14 border-t border-line pt-10 lg:mt-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14">
             <div>
               <h3 className="text-3xl sm:text-4xl">{p.name}</h3>
               <p className="mt-4 text-xl leading-snug">{p.summary}</p>
               <p className="mt-4 text-soft">Built with {p.skills.join(', ')}.</p>
-              <div className="mt-6 flex flex-wrap gap-3">{Object.entries(p.links).map(([k, href], i) => <Ext key={k} href={href} className={i ? outline : primary}>{labels[k]}</Ext>)}</div>
+              <div className="mt-6 flex flex-wrap gap-3">{Object.entries(p.links).map(([k, href], n) => <Ext key={k} href={href} className={n ? outline : primary}>{labels[k]}</Ext>)}</div>
             </div>
-            {p.image ? <Shot image={p.image} /> : <div><Schema /><p className="mt-3 text-soft">The project’s real database tables. Pick one to see its columns and links.</p></div>}
+            {p.image ? <Laptop image={p.image} turn={i ? 0.35 : -0.35} /> : <div><Schema /><p className="mt-3 text-soft">The project’s real database tables. Pick one, in the drawing or the list, to see its columns and links.</p></div>}
           </div>
           <dl className={`mt-10 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 ${p.details.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
             {p.details.map(([k, v]) => <div key={k}><dt className="font-bold">{k}</dt><dd className="mt-1 text-soft">{v}</dd></div>)}
@@ -153,11 +209,13 @@ function Experience() {
       <h2 className={h2}>Experience</h2>
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {experience.map((j) => (
-          <article key={j.id} className="rise rounded-3xl bg-panel p-7 sm:p-10">
-            <h3 className="text-3xl">{j.org}</h3>
-            <p className="mt-2 text-lg">{j.role}</p>
-            <p className="text-soft">{j.dates}</p>
-            <ul className="mt-6 list-disc space-y-2 pl-5 marker:text-hot">{j.points.map((x) => <li key={x}>{x}</li>)}</ul>
+          <article key={j.id} className="rise">
+            <Tilt className="rounded-3xl bg-panel p-7 sm:p-10">
+              <h3 className="text-3xl [--z:60px]">{j.org}</h3>
+              <p className="mt-2 text-lg [--z:42px]">{j.role}</p>
+              <p className="text-soft [--z:42px]">{j.dates}</p>
+              <ul className="mt-6 list-disc space-y-2 pl-5 [--z:22px] marker:text-hot">{j.points.map((x) => <li key={x}>{x}</li>)}</ul>
+            </Tilt>
           </article>
         ))}
       </div>
@@ -171,13 +229,16 @@ function Skills() {
   return (
     <section id="skills" className="wrap pt-28 lg:pt-40">
       <h2 className={h2}>Skills</h2>
-      <p className="mt-5 text-lg text-soft">Pick an outlined skill to see where I used it.</p>
-      <dl className="mt-8 border-t border-line">
+      <p className="mt-5 text-lg text-soft">Spin the globe, or pick a bright skill to see where I used it.</p>
+      <div className="mt-8 flex flex-col gap-10 xl:flex-row xl:items-center">
+      <Scene3D kind="globe" value={skill} options={{ skills: allSkills, usable, onPick: setSkill }} className="mx-auto aspect-square w-full max-w-[36rem] xl:w-[46%]" />
+      <div className="flex-1">
+      <dl className="border-t border-line">
         {Object.entries(skills).map(([k, list]) => (
-          <div key={k} className="grid grid-cols-1 gap-x-10 gap-y-3 border-b border-line py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:items-center">
+          <div key={k} className="grid grid-cols-1 gap-x-10 gap-y-3 border-b border-line py-5 md:grid-cols-[9rem_minmax(0,1fr)] md:items-center">
             <dt className="text-xl font-bold capitalize">{k}</dt>
             <dd className="flex flex-wrap gap-2">
-              {list.map((s) => projects.some((p) => p.skills.includes(s))
+              {list.map((s) => usable.includes(s)
                 ? <button key={s} type="button" aria-pressed={s === skill} onClick={() => setSkill(s)} className={`min-h-11 rounded-full border px-4 transition-colors ${s === skill ? 'border-hot bg-hot font-semibold text-page' : 'border-soft/60 hover:border-ink'}`}>{s}</button>
                 : <span key={s} className="flex min-h-11 items-center px-3 text-soft">{s}</span>)}
             </dd>
@@ -185,6 +246,8 @@ function Skills() {
         ))}
       </dl>
       <p aria-live="polite" className="mt-6 min-h-16 text-xl">I used {skill} in {uses.map((p, i) => <span key={p.id}>{i > 0 && (i === uses.length - 1 ? ' and ' : ', ')}<a href={`#${p.id}`} className="font-semibold underline underline-offset-4 hover:text-hot">{p.name}</a></span>)}.</p>
+      </div>
+      </div>
     </section>
   )
 }
@@ -233,8 +296,9 @@ function Contact() {
   const line = `${btn} border-2 border-page hover:bg-page hover:text-ink`
   const field = 'mt-2 block w-full rounded-xl border-2 border-page bg-transparent px-4 py-3 text-lg text-page focus-visible:outline-page'
   return (
-    <section id="contact" className="mt-28 bg-hot text-page lg:mt-40">
-      <div className="wrap grid grid-cols-1 gap-14 py-20 lg:grid-cols-2 lg:py-28">
+    <section id="contact" className="mt-20 text-page lg:mt-28">
+      <Scene3D kind="wave" options={{}} className="h-52 sm:h-72" />
+      <div className="bg-hot"><div className="wrap grid grid-cols-1 gap-14 py-20 lg:grid-cols-2 lg:py-28">
         <div>
           <h2 className="text-5xl sm:text-7xl">Let’s build something</h2>
           <p className="mt-6 text-xl font-medium">I’m looking for backend and full-stack roles.</p>
@@ -254,7 +318,7 @@ function Contact() {
           <button className={`${dark} mt-6 focus-visible:outline-page`}>Write email</button>
           <p className="mt-3 font-medium">This opens your email app with the message ready to send.</p>
         </form>
-      </div>
+      </div></div>
     </section>
   )
 }

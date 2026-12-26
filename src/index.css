@@ -35,9 +35,15 @@
 .stage:active { cursor: grabbing; }
 .stage.on { opacity: 1; }
 
-.shot { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
-.tilt { perspective: 1400px; }
-.tilt:hover .shot { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.tilt { perspective: 1100px; }
+.tilt-card { position: relative; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.tilt-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 50%), rgb(255 91 46 / .2), transparent 70%); }
+.tilt-card > * { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tilt:hover .tilt-card { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .tilt:hover .tilt-card::after { opacity: 1; }
+  .tilt:hover .tilt-card > * { transform: translateZ(var(--z, 0px)); }
+}
 
 /* Sections rise as they scroll in, where the browser supports it. They are never hidden otherwise. */
 @media (prefers-reduced-motion: no-preference) {
