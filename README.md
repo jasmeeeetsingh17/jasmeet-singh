@@ -8,8 +8,8 @@ A dark portfolio with a 3D "full stack" hero. React, Vite, Tailwind CSS and Thre
 
 - Projects, jobs, skills and links: `src/data.js`
 - Page layout and headings: `src/App.jsx`
-- The 3D scene: `src/stack.js`
-- Colours: top of `src/index.css` (and `ACCENT` in `src/stack.js`)
+- 3D: the hero is `src/stack.js`; the laptops, database, skill globe and block wave are in `src/scenes.js`
+- Colours: top of `src/index.css` (and `ACCENT` in both 3D files)
 - Resume and screenshots: `public/`
 
 To deploy, push this folder to GitHub and import it in Vercel. It detects Vite automatically.
