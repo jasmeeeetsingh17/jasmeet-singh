@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { me, resume, projects, experience, skills, education, certificates, tables } from './data.js'
 import { ago, longDate, useLive } from './live.js'
 
-const nav = [['Projects', '#projects'], ['Experience', '#experience'], ['Live', '#live'], ['Skills', '#skills'], ['Education', '#education'], ['Contact', '#contact']]
+const nav = [['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['Education', '#education'], ['Contact', '#contact']]
 const btn = 'inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold transition-colors'
 const primary = `${btn} bg-hot text-page hover:bg-ink`
 const outline = `${btn} border border-soft/60 hover:border-ink hover:bg-ink hover:text-page`
