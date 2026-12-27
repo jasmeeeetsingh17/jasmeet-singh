@@ -19,6 +19,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t)
 // Returns a function that tears it all down.
 export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production' // checking makes the page wait
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.1
   renderer.shadowMap.enabled = true
@@ -111,6 +112,8 @@ export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
   let frame = 0
   let frames = 0
   let visible = true
+  let warm = false // the graphics card has the materials ready
+  let gone = false
   let view = { w: 1, h: 1 }
 
   // Where the pointer meets the model, on a sheet through its middle that faces the viewer.
@@ -204,6 +207,7 @@ export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
   }
 
   function draw() {
+    if (!warm) return
     // Shadows are redrawn every other frame, which nobody can see.
     renderer.shadowMap.needsUpdate = still || (frames++ & 1) === 0
     renderer.render(scene, camera)
@@ -220,7 +224,7 @@ export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
 
   function run() {
     cancelAnimationFrame(frame)
-    if (!still && visible && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop) }
+    if (warm && !still && visible && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop) }
   }
 
   function resize() {
@@ -281,9 +285,16 @@ export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', run)
   resize()
-  run()
+  // Prepared in the background, because doing it during the first frame would freeze the page.
+  renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
+    if (gone) return
+    warm = true
+    draw()
+    run()
+  })
 
   return () => {
+    gone = true
     cancelAnimationFrame(frame)
     seen.disconnect()
     sized.disconnect()
