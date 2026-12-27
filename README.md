@@ -1,14 +1,14 @@
 # Jasmeet Singh's portfolio
 
-My portfolio site, built around interactive 3D: a full-stack app you can take apart, a laptop that opens as you scroll, and a city made from my GitHub activity.
+My portfolio site, built around interactive 3D: a swarm of blocks that builds my initials, a laptop that opens as you scroll, and a city made from my GitHub activity.
 
 **Live site:** https://jasmeet-portfolio-delta.vercel.app
 
-![The first screen on a computer: my name beside a 3D stack of interface, API and database layers](docs/desktop.webp)
+![The first screen on a computer: my name beside the letters JS, built from 3D blocks](docs/desktop.webp)
 
 ## What you can do on it
 
-- **Take the stack apart.** Pick the interface, API or database layer to pull it out and see what I build it with.
+- **Rebuild the blocks.** They start as JS, for Jasmeet Singh and for JavaScript. Pick interface, API or database and they fly apart and become a browser window, code brackets or a database. Move the pointer through them to push them around.
 - **Turn the laptops.** They open as you scroll. Drag to spin one, or click it to close the lid.
 - **Explore a real database.** Pick a CampusFlow table to see its columns and the tables it links to.
 - **Walk through a year of GitHub.** Each block in the city is one day of contributions. Point at one to see its date.
@@ -63,7 +63,7 @@ Then open http://localhost:3000.
 | One section | its file in `components/` |
 | Colours and fonts | `app/globals.css` |
 | 3D lighting and metals | `lib/three/look.ts` |
-| The 3D stack on the first screen | `lib/three/layers.ts` for its parts, `lib/three/stack.ts` for how it moves |
+| The 3D blocks on the first screen | `lib/three/shapes.ts` for the shapes, `lib/three/blocks.ts` for how they move |
 | Every other 3D scene | `lib/three/scenes.ts` |
 | The live GitHub data | `lib/live.ts` |
 | Resume and project screenshots | `public/` |

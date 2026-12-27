@@ -12,7 +12,7 @@ export type Project = {
   image?: Shot
 }
 export type Job = { id: string; role: string; org: string; dates: string; points: string[] }
-export type Course = { id: string; name: string; place: string; dates: string; score?: string }
+export type Course = { id: string; name: string; place: string; dates: string; score: string; label?: string }
 export type Certificate = { id: string; name: string; issuer: string; skills: string[]; mark: string }
 export type Table = { name: string; columns: string[]; links: string[]; note: string }
 
@@ -111,8 +111,9 @@ export const skills: Record<string, string[]> = {
 }
 
 // `score` is optional: leave it out for a course in progress.
+// `label` goes under the big number, and is CGPA unless given.
 export const education: Course[] = [
-  { id: 'mca', name: 'Master of Computer Applications', place: 'Institute of Information Technology & Management (IITM), Janakpuri, New Delhi', dates: '2026 to 2028 (currently pursuing)' },
+  { id: 'mca', name: 'Master of Computer Applications', place: 'Institute of Information Technology & Management (IITM), Janakpuri, New Delhi', dates: '2026 to 2028', score: '2028', label: 'Expected' },
   { id: 'bca', name: 'Bachelor of Computer Applications', place: 'MERI College, Guru Gobind Singh Indraprastha University, Delhi', dates: '2023 to 2026', score: '8.73' },
   { id: 'class-12', name: 'Senior secondary (12th)', place: 'Manav Sthali School, Rajender Nagar, Delhi', dates: '2022 to 2023', score: '7.2' },
   { id: 'class-10', name: 'Secondary (10th)', place: 'Manav Sthali School, Rajender Nagar, Delhi', dates: '2020 to 2021', score: '8.8' },
