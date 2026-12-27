@@ -1,6 +1,6 @@
 // Live data from free public APIs. None of them needs a key.
 // The server fetches it and refreshes it in the background; the browser only asks if the server couldn't.
-const user = 'jasmeeeetsingh17'
+export const user = 'jasmeeeetsingh17'
 
 export type Day = { date: string; count: number; level: number }
 export type LiveData = {
@@ -15,7 +15,7 @@ type Repo = { name: string; html_url: string; pushed_at: string; language: strin
 type Source<K extends LiveName> = { url: string; minutes: number; read: (json: unknown) => LiveData[K] }
 
 export const sources: { [K in LiveName]: Source<K> } = {
-  // One entry per day for the last year, taken from the public GitHub contribution graph.
+  // One entry per day for the last year. Only used if GitHub's own calendar can't be read; see contributions.ts.
   year: {
     url: `https://github-contributions-api.jogruber.de/v4/${user}?y=last`,
     minutes: 60,
