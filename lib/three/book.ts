@@ -1,9 +1,10 @@
-// CampusFlow: a pop-up book. Each spread stands up one of the app's features.
+// CampusFlow: a pop-up book. Each spread stands up one of the app's real screens.
 import {
-  CapsuleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
-  PlaneGeometry, Shape, SphereGeometry, type BufferGeometry, type Material, type Object3D, type Sprite, type Texture,
+  CapsuleGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
+  PlaneGeometry, SphereGeometry, type BufferGeometry, type Material, type Object3D, type Sprite,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { photo } from './projects'
 import type { Builder } from './scenes'
 import { fuse, glow, word } from './sprites'
 
@@ -21,22 +22,16 @@ function add(g: Object3D, geometry: BufferGeometry, material: Material, x = 0, y
   g.add(m)
   return m
 }
-function gable(width: number, height: number, depth: number) {
-  const s = new Shape()
-  s.moveTo(-width / 2, 0)
-  s.lineTo(width / 2, 0).lineTo(0, height)
-  return new ExtrudeGeometry(s, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2)
-}
-
 const W = 2.6 // one page
 const D = 3.1
-const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const [SW, SH] = [4.5, 2.8125] // a standing screen
+const SHOT = { w: 1040, h: 650 } // the page size the screens were captured at
 const TURN = 1.7 // seconds to turn a page
 
 type Part = { g: Group; delay: number }
-type Spread = { label: Sprite; parts: Part[]; open?: () => void }
+type Spread = { label: Sprite; parts: Part[] }
 
-export const book: Builder<'book'> = (scene, camera, { still, narrow }) => {
+export const book: Builder<'book'> = (scene, camera, { image, still, narrow }, redraw) => {
   const paper = clay('#dfe2e8', 0.85)
   const stone = clay('#8b93a3')
   const dark = clay('#2b303b')
@@ -64,12 +59,12 @@ export const book: Builder<'book'> = (scene, camera, { still, narrow }) => {
   leaf.position.y = 0.01
   root.add(leaf)
 
-  const spread = (name: string, open?: () => void): Spread => {
+  const spread = (name: string): Spread => {
     const label = word(name, narrow ? 0.62 : 0.44)
     label.position.set(0, -0.35, D / 2 + (narrow ? 0.75 : 0.6))
     label.material.opacity = 0
     root.add(label)
-    return { label, parts: [], open }
+    return { label, parts: [] }
   }
   const part = (s: Spread, x: number, z: number, build: (g: Group) => void) => {
     const g = new Group()
@@ -80,101 +75,59 @@ export const book: Builder<'book'> = (scene, camera, { still, narrow }) => {
     s.parts.push({ g, delay: s.parts.length })
   }
 
-  // Management: the school.
+  // A real screen from the app. The rectangle, in page pixels, is the part that stands forward from it.
+  const screen = (s: Spread, src: string, [x, y, w, h]: number[]) => part(s, 0, -0.75, (g) => {
+    const shown = new MeshBasicMaterial({ color: '#c9ccd3', toneMapped: false })
+    photo(src, (map) => { shown.map = map; shown.color.set('#f4f4f4'); shown.needsUpdate = true; redraw() })
+    add(g, block(SW + 0.16, SH + 0.16, 0.1, 0.05), dark, 0, SH / 2 + 0.08, 0)
+    add(g, new PlaneGeometry(SW, SH), shown, 0, SH / 2 + 0.08, 0.055).userData.moves = true
+    const k = SW / SHOT.w
+    const piece = new PlaneGeometry(w * k, h * k)
+    const uv = piece.attributes.uv
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / SHOT.w, 1 - (y + (1 - uv.getY(i)) * h) / SHOT.h)
+    const cx = (x + w / 2) * k - SW / 2
+    const cy = SH + 0.08 - (y + h / 2) * k
+    add(g, block(w * k + 0.07, h * k + 0.07, 0.05, 0.02), warm, cx, cy, 0.3)
+    add(g, piece, shown, cx, cy, 0.33).userData.moves = true
+  })
+
+  // Management: the dashboard, with its overview lifted out.
   const management = spread('Management')
-  part(management, 0, -0.35, (g) => {
-    add(g, block(0.95, 1.75, 0.8), stone, 0, 0.875, 0)
-    add(g, new ConeGeometry(0.82, 0.72, 4).rotateY(Math.PI / 4), warm, 0, 2.1, 0)
-    add(g, new CylinderGeometry(0.27, 0.27, 0.06, 32).rotateX(Math.PI / 2), pale, 0, 1.32, 0.41)
-    add(g, block(0.04, 0.17, 0.02, 0.005), dark, 0, 1.39, 0.45)
-    add(g, block(0.13, 0.04, 0.02, 0.005), dark, 0.05, 1.32, 0.45)
-    add(g, block(0.4, 0.62, 0.05), dark, 0, 0.31, 0.4)
-  })
-  for (const side of [-1, 1]) {
-    part(management, side * 1.12, -0.4, (g) => {
-      add(g, block(1.35, 0.95, 0.62), stone, 0, 0.475, 0)
-      add(g, gable(1.55, 0.42, 0.76), warm, 0, 0.95, 0)
-      for (const x of [-0.36, 0, 0.36]) add(g, block(0.2, 0.34, 0.04, 0.02), pale, x, 0.52, 0.31)
-    })
-  }
-  for (const side of [-1, 1]) {
-    part(management, side * 2.1, 0.1, (g) => {
-      add(g, new CylinderGeometry(0.05, 0.06, 0.3, 12), dark, 0, 0.15, 0)
-      add(g, new ConeGeometry(0.28, 0.8, 20), dark, 0, 0.65, 0)
-    })
-  }
+  screen(management, image, [280, 172, 736, 292])
 
-  // Roles: a student, a teacher and an admin.
+  // Roles: the sign-up page, where people choose to be a student or a teacher.
   const roles = spread('Roles')
-  const person = (name: string, x: number, size: number, coat: Material, extra: (g: Group) => void) => part(roles, x, -0.2, (g) => {
-    add(g, new CapsuleGeometry(0.3, 0.55 * size, 8, 28), coat, 0, 0.3 + 0.275 * size, 0)
-    const head = 0.86 + 0.55 * size
-    add(g, new SphereGeometry(0.27, 32, 20), pale, 0, head - 0.02, 0)
-    const inner = new Group()
-    inner.position.y = head
-    extra(inner)
-    fuse(inner)
-    g.add(inner)
-    const text = word(name, narrow ? 0.44 : 0.32)
-    text.position.set(0, head + 0.62, 0)
-    g.add(text)
+  screen(roles, '/shots/campusflow-register.webp', [305, 231, 430, 78])
+  const person = (x: number, size: number, coat: Material, extra: (g: Group) => void) => part(roles, x, 0.3, (g) => {
+    add(g, new CapsuleGeometry(0.22, 0.4 * size, 8, 28), coat, 0, 0.22 + 0.2 * size, 0)
+    const head = 0.62 + 0.4 * size
+    add(g, new SphereGeometry(0.2, 32, 20), pale, 0, head, 0)
+    const hat = new Group()
+    hat.position.y = head
+    extra(hat)
+    fuse(hat)
+    g.add(hat)
   })
-  // A teacher with a board behind them.
-  person('Teacher', 0, 1.35, stone, (g) => {
-    add(g, block(1.5, 1, 0.06), dark, 0, -0.25, -0.42)
-    add(g, block(1.6, 0.07, 0.1, 0.02), warm, 0, -0.77, -0.4)
-    for (const [y, long] of [[0, 0.24], [-0.18, 0.3]]) add(g, block(long, 0.035, 0.02, 0.005), pale, 0.54, y, -0.38)
+  // A student with a graduation cap, and a teacher with a book.
+  person(-1.75, 0.8, warm, (g) => {
+    add(g, new CylinderGeometry(0.15, 0.165, 0.1, 24), dark, 0, 0.16, 0)
+    add(g, block(0.46, 0.03, 0.46, 0.01).rotateY(Math.PI / 4), dark, 0, 0.22, 0)
+    add(g, block(0.025, 0.18, 0.025, 0.01), warm, 0.27, 0.14, 0.04)
   })
-  // A student with a graduation cap.
-  person('Student', -1.55, 0.7, warm, (g) => {
-    add(g, new CylinderGeometry(0.2, 0.22, 0.13, 24), dark, 0, 0.2, 0)
-    add(g, block(0.6, 0.04, 0.6, 0.01).rotateY(Math.PI / 4), dark, 0, 0.28, 0)
-    add(g, block(0.03, 0.24, 0.03, 0.01), warm, 0.36, 0.17, 0.06)
-  })
-  // An admin at a desk.
-  person('Admin', 1.55, 1, dark, (g) => {
-    add(g, block(1, 0.6, 0.34), stone, 0, -1.11, 0.5)
-    add(g, block(0.46, 0.3, 0.04, 0.02), warm, 0, -0.66, 0.46)
+  person(1.75, 1.3, stone, (g) => {
+    add(g, block(0.36, 0.26, 0.06, 0.02), warm, 0, -0.42, 0.25)
   })
 
-  // Invite codes: six blocks, with a new code each time the page opens.
-  const faces: Mesh<PlaneGeometry, MeshBasicMaterial>[] = []
-  const letters = new Map<string, { map: Texture; ratio: number }>()
-  const letter = (c: string) => {
-    let l = letters.get(c)
-    if (!l) {
-      const s = word(c, 1)
-      l = { map: s.material.map!, ratio: s.scale.x }
-      s.material.dispose()
-      letters.set(c, l)
-    }
-    return l
-  }
-  const codes = spread('Invite codes', () => faces.forEach((f) => {
-    const l = letter(CODE[Math.floor(Math.random() * CODE.length)])
-    f.material.map = l.map
-    f.scale.set(l.ratio * 0.62, 0.62, 1)
+  // Invite codes: the join page, with the same code in blocks.
+  const codes = spread('Invite codes')
+  screen(codes, '/shots/campusflow-join.webp', [296, 253, 704, 361])
+  ;[...'K7X2MQ'].forEach((c, i) => part(codes, (i - 2.5) * 0.62, 0.42, (g) => {
+    add(g, block(0.53, 0.56, 0.34, 0.07), i % 2 ? dark : warm, 0, 0.28, 0)
+    const text = word(c, 0.48)
+    const face = add(g, new PlaneGeometry(text.scale.x, text.scale.y), new MeshBasicMaterial({ map: text.material.map, transparent: true, toneMapped: false }), 0, 0.28, 0.2)
+    face.userData.moves = true
+    text.material.dispose()
   }))
-  for (let i = 0; i < 6; i++) {
-    part(codes, (i - 2.5) * 0.76, 0.12, (g) => {
-      add(g, block(0.66, 0.78, 0.4, 0.08), i % 2 ? dark : warm, 0, 0.39, 0)
-      const face = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: letter('A').map, transparent: true, toneMapped: false }))
-      face.position.set(0, 0.39, 0.23)
-      faces.push(face)
-      g.add(face)
-    })
-  }
-  // The classroom door they open.
-  part(codes, 0, -0.75, (g) => {
-    for (const x of [-0.58, 0.58]) add(g, block(0.16, 1.95, 0.2), stone, x, 0.975, 0)
-    add(g, block(1.32, 0.16, 0.2), stone, 0, 2.02, 0)
-    const door = new Group()
-    door.position.set(-0.5, 0, 0)
-    door.rotation.y = -0.6
-    add(door, block(0.98, 1.9, 0.07), warm, 0.49, 0.96, 0)
-    add(door, new SphereGeometry(0.06, 16, 12), pale, 0.84, 0.95, 0.07)
-    g.add(door)
-  })
 
   const halo = glow(9)
   halo.position.set(0, 0.2, -3.2)
@@ -194,7 +147,6 @@ export const book: Builder<'book'> = (scene, camera, { still, narrow }) => {
     to = (to + 1) % spreads.length
     phase = still ? 1 : 0
     rest = 0
-    spreads[to].open?.()
   }
   const stand = (s: Spread, level: number, rising: boolean) => {
     s.label.material.opacity = clamp(level * 2 - 1, 0, 1)
@@ -211,9 +163,9 @@ export const book: Builder<'book'> = (scene, camera, { still, narrow }) => {
     tap(id) { if (id) next() },
     drag(dx) { rest = 0; turn = clamp(turn + dx * 0.006, -0.9, 0.9) },
     fit(aspect) {
-      const far = Math.max(narrow ? 9.6 : 10.4, (narrow ? 14.4 : 15.6) / aspect)
-      camera.position.set(0, far * 0.55, far * 0.84)
-      camera.lookAt(0, narrow ? 0.4 : 0.55, 0.15)
+      const far = Math.max(11, (narrow ? 14.2 : 17.4) / aspect)
+      camera.position.set(0, far * 0.46, far * 0.89)
+      camera.lookAt(0, narrow ? 0.72 : 0.78, 0.1)
     },
     update({ dt, time: t, pointer, progress }) {
       if (progress > 0.5) begun = true
