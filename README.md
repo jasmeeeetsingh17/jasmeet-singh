@@ -63,7 +63,7 @@ Then open http://localhost:3000.
 | One section | its file in `components/` |
 | Colours and fonts | `app/globals.css` |
 | 3D lighting and metals | `lib/three/look.ts` |
-| The 3D stack on the first screen | `lib/three/stack.ts` |
+| The 3D stack on the first screen | `lib/three/layers.ts` for its parts, `lib/three/stack.ts` for how it moves |
 | Every other 3D scene | `lib/three/scenes.ts` |
 | The live GitHub data | `lib/live.ts` |
 | Resume and project screenshots | `public/` |
