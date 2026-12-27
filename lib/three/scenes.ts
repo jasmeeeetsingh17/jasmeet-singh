@@ -67,6 +67,7 @@ const items = new Set<Item>()
 function start() {
   if (gl) return
   const r = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' })
+  r.debug.checkShaderErrors = process.env.NODE_ENV !== 'production' // checking makes the page wait
   env = studio(r)
   r.toneMappingExposure = 1.1
   r.shadowMap.enabled = true
@@ -135,6 +136,9 @@ export async function mountScene<K extends SceneKind>(canvas: HTMLCanvasElement,
   const built = kinds[kind](scene, camera, Object.assign({ narrow }, options), () => { if (item.still) step(item, 1) })
   item.update = built.update
   if (!flat) castShadows(scene)
+  // Prepared in the background, because doing it during the first frame would freeze the page.
+  gl!.toneMapping = flat ? NoToneMapping : ACESFilmicToneMapping
+  await gl!.compileAsync(scene, camera).catch(() => {})
   items.add(item)
 
   const ray = new Raycaster()
