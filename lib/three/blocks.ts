@@ -6,7 +6,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { disposeAll } from './dispose'
-import { ACCENT, keyLight, studio } from './look'
+import { ACCENT, keyLight, prepare, studio } from './look'
 import { CELL, initials } from './shapes'
 
 const FLIGHT = 1.15 // seconds a block takes to reach its place
@@ -285,8 +285,7 @@ export function mountBlocks(canvas: HTMLCanvasElement, still = false) {
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', run)
   resize()
-  // Prepared in the background, because doing it during the first frame would freeze the page.
-  renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
+  prepare(renderer, scene, camera).then(() => {
     if (gone) return
     warm = true
     draw()

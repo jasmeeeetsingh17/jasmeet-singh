@@ -1,3 +1,4 @@
+import { contributions } from '@/lib/contributions'
 import { load } from '@/lib/live'
 import { Repos } from './Repos'
 import { styles } from './ui'
@@ -5,7 +6,7 @@ import { Year } from './Year'
 
 export async function Live() {
   const [year, repos] = await Promise.all([
-    load('year', { next: { revalidate: 3600 } }),
+    contributions({ next: { revalidate: 300 } }),
     load('repos', { next: { revalidate: 900 } }),
   ])
   return (

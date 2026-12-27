@@ -11,7 +11,7 @@ import { disposeAll } from './dispose'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { campus, cinema, planet } from './projects'
 import { glow, word } from './sprites'
-import { ACCENT, castShadows, hot, keyLight, metal, studio } from './look'
+import { ACCENT, castShadows, hot, keyLight, metal, prepare, studio } from './look'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
@@ -136,9 +136,8 @@ export async function mountScene<K extends SceneKind>(canvas: HTMLCanvasElement,
   const built = kinds[kind](scene, camera, Object.assign({ narrow }, options), () => { if (item.still) step(item, 1) })
   item.update = built.update
   if (!flat) castShadows(scene)
-  // Prepared in the background, because doing it during the first frame would freeze the page.
   gl!.toneMapping = flat ? NoToneMapping : ACESFilmicToneMapping
-  await gl!.compileAsync(scene, camera).catch(() => {})
+  await prepare(gl!, scene, camera)
   items.add(item)
 
   const ray = new Raycaster()

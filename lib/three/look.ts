@@ -1,7 +1,7 @@
 // The shared look of every 3D scene: studio lighting, metals and shadows.
 import {
   BoxGeometry, Color, DirectionalLight, type Material, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
-  type Object3D, PMREMGenerator, Scene, type Texture, type WebGLRenderer,
+  type Object3D, type PerspectiveCamera, PMREMGenerator, Scene, type Texture, type WebGLRenderer,
 } from 'three'
 
 export const ACCENT = '#ff5b2e'
@@ -53,4 +53,12 @@ export function castShadows(root: Object3D) {
   root.traverse((o) => {
     if (o instanceof Mesh && !(o.material instanceof MeshBasicMaterial)) { o.castShadow = true; o.receiveShadow = true }
   })
+}
+
+// Gets a scene's materials ready in the background, because doing it during the first frame would freeze the page.
+// Some graphics drivers never report that they are done, so it stops waiting after a moment and lets the scene draw.
+export function prepare(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): Promise<unknown> {
+  const ready = renderer.compileAsync(scene, camera).catch(() => {})
+  renderer.getContext().flush()
+  return Promise.race([ready, new Promise((done) => setTimeout(done, 1200))])
 }
