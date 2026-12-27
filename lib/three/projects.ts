@@ -23,7 +23,7 @@ function add(g: Object3D, geometry: BufferGeometry, material: Material, x = 0, y
 }
 const block = (w: number, h: number, d: number, r = 0.015) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 3, h / 3, d / 3))
 
-function photo(src: string, done: (map: ReturnType<TextureLoader['load']>) => void) {
+export function photo(src: string, done: (map: ReturnType<TextureLoader['load']>) => void) {
   const map = new TextureLoader().load(src, () => done(map))
   map.colorSpace = SRGBColorSpace
   map.anisotropy = 8

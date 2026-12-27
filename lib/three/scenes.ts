@@ -20,7 +20,7 @@ const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
 // What each scene needs to be told.
 export type SceneOptions = {
   planet: { image: string }
-  book: Record<string, never>
+  book: { image: string }
   campus: { tables: Table[] }
   cinema: { image: string }
   globe: { skills: string[]; usable: string[] }

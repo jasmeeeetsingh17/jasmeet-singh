@@ -52,6 +52,7 @@ export const projects: Project[] = [
     ],
     skills: ['React.js', 'Express.js', 'PostgreSQL', 'TypeScript', 'Tailwind CSS', 'REST APIs', 'Refine', 'Drizzle ORM', 'Better Auth'],
     links: { frontend: `${gh}/CampusFlow-FrontEnd-Final`, backend: `${gh}/CampusFlow-BackEnd-Final` },
+    image: { src: '/shots/campusflow.webp', alt: 'CampusFlow dashboard with sample totals for users, teachers, subjects, departments and classes' },
   },
   {
     id: 'movie-app', name: 'Movie App', featured: true,
