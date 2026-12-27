@@ -76,11 +76,6 @@ export const projects: Project[] = [
     summary: 'A campground listing app with full create, edit and delete, plus server-side validation.',
     skills: ['Express.js', 'MongoDB', 'JavaScript', 'Bootstrap', 'EJS', 'Joi'], links: { code: `${gh}/YelpCamp` },
   },
-  {
-    id: 'weather', name: 'Weather Dashboard',
-    summary: 'Current weather for any city or your own location, written without a framework.',
-    skills: ['JavaScript', 'OpenWeatherMap API'], links: { code: `${gh}/Weather_Dashboard` },
-  },
 ]
 
 export const experience: Job[] = [

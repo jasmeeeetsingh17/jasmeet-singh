@@ -32,9 +32,15 @@ export function Projects() {
               <p className="mt-3 text-soft max-lg:order-2 lg:mt-4">Built with {p.skills.join(', ')}.</p>
               <div className="mt-5 flex flex-wrap gap-3 max-lg:order-2 lg:mt-6">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} grow whitespace-nowrap max-sm:px-4 sm:grow-0`}>{labels[k]}</Ext>)}</div>
             </div>
-            {p.image ? <Picture id={p.id} image={p.image} /> : <div className="max-lg:order-2 max-lg:mt-6"><Schema /><p className="mt-3 text-soft">Each building is one of the project’s real database tables. Pick one to see its columns and links.</p></div>}
+            {p.image ? <Picture id={p.id} image={p.image} /> : <Scene3D kind="book" options={{}} className="aspect-[4/3] sm:aspect-[8/5] max-lg:order-1 max-lg:mt-4 lg:-my-6" />}
           </div>
           {p.details && <Details items={p.details} />}
+          {p.id === 'campusflow' && (
+            <div className="mt-8 sm:mt-12">
+              <p className="mb-4 text-soft">Each building is one of the project’s real database tables. Pick one to see its columns and links.</p>
+              <Schema />
+            </div>
+          )}
         </article>
       ))}
       <h3 className="mt-16 text-3xl sm:mt-24">Smaller projects</h3>

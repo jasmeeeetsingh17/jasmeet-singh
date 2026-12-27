@@ -9,6 +9,7 @@ import type { Certificate, Table } from '../data'
 import type { Day } from '../live'
 import { disposeAll } from './dispose'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { book } from './book'
 import { campus, cinema, planet } from './projects'
 import { glow, word } from './sprites'
 import { ACCENT, castShadows, hot, keyLight, metal, prepare, studio } from './look'
@@ -19,6 +20,7 @@ const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
 // What each scene needs to be told.
 export type SceneOptions = {
   planet: { image: string }
+  book: Record<string, never>
   campus: { tables: Table[] }
   cinema: { image: string }
   globe: { skills: string[]; usable: string[] }
@@ -179,6 +181,7 @@ export async function mountScene<K extends SceneKind>(canvas: HTMLCanvasElement,
       built.tap?.(id, item.pointer.x)
       if (id) options.onPick?.(id)
       if (built.probe) probe(e)
+      if (item.still) step(item, 1)
     }
     down = null
   }
@@ -263,6 +266,7 @@ function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
 
 const kinds: Kinds = {
   planet,
+  book,
   campus,
   cinema,
 

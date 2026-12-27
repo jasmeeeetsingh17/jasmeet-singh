@@ -23,7 +23,8 @@ export function glow(size: number, color = ACCENT) {
 // White text on a transparent card; the material colour tints it.
 export function word(text: string, height: number) {
   const c = document.createElement('canvas')
-  const g = c.getContext('2d')!
+  // Drawn by the processor, because some graphics cards leave gaps in small letters.
+  const g = c.getContext('2d', { willReadFrequently: true })!
   const font = '600 64px "Archivo Variable", system-ui, sans-serif'
   g.font = font
   c.width = Math.ceil(g.measureText(text).width) + 24

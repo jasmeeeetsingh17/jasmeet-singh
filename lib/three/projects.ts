@@ -250,7 +250,7 @@ export const campus: Builder<'campus'> = (scene, camera, { tables, still, narrow
     hover(id) { over = id },
     drag(dx) { turn = clamp(turn + dx * 0.006, -1.1, 1.1) },
     fit(aspect) {
-      const far = Math.max(11.2, (narrow ? 16.6 : 20.5) / aspect)
+      const far = Math.max(11.2, (narrow ? 18.2 : 20.5) / aspect)
       camera.position.set(0, far * 0.5, far * 0.87)
       camera.lookAt(0, 0.32, 0.1)
     },
