@@ -1,16 +1,13 @@
 // The 3D scene in the hero: a web app's three layers, floating apart, with data moving between them.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry,
-  Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, type MeshStandardMaterial,
-  Object3D, PerspectiveCamera, PCFShadowMap, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, Scene, Sprite,
+  ACESFilmicToneMapping, AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, Group, InstancedMesh, Mesh,
+  MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PCFShadowMap, PointLight, Points, PointsMaterial, Raycaster, Scene, Sprite,
   SpriteMaterial, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { disposeAll } from './dispose'
-import { ACCENT, castShadows, dark as darkMetal, hot as hotMetal, keyLight, light as lightMetal, metal as slabMetal, studio } from './look'
-
-const W = 5
-const D = 3.4
+import { buildApi, buildDatabase, buildInterface, D, fuse, W } from './layers'
+import { ACCENT, castShadows, hot as hotMetal, keyLight, light as lightMetal, metal as slabMetal, studio } from './look'
 
 function glowTexture() {
   const c = document.createElement('canvas')
@@ -34,6 +31,7 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   renderer.toneMappingExposure = 1.1
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
   const scene = new Scene()
   const camera = new PerspectiveCamera(30, 1, 0.1, 100)
   camera.position.z = 17
@@ -48,9 +46,7 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   scene.add(root)
 
   const metal = slabMetal()
-  const dark = darkMetal()
   const light = lightMetal()
-  const hot = hotMetal(1.6)
   const trims = [hotMetal(0.4), hotMetal(0.4), hotMetal(0.4)] // the lit line round each layer
 
   const layers = [0, 1, 2].map((i) => {
@@ -63,24 +59,10 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   })
   const [ui, api, db] = layers
 
-  // Interface: a browser window showing a real project.
-  const bar = new Mesh(new BoxGeometry(W - 0.2, 0.02, 0.26), dark)
-  bar.position.set(0, 0.11, -D / 2 + 0.23)
-  ui.add(bar)
-  const dotGeo = new CylinderGeometry(0.045, 0.045, 0.02, 20)
-  for (let i = 0; i < 3; i++) {
-    const m = new Mesh(dotGeo, i ? light : hot)
-    m.position.set(-W / 2 + 0.28 + i * 0.16, 0.13, -D / 2 + 0.23)
-    ui.add(m)
-  }
   const screen = new MeshBasicMaterial({ color: '#0b0c0f', toneMapped: false })
-  const page = new Mesh(new PlaneGeometry(W - 0.2, D - 0.5), screen)
-  page.rotation.x = -Math.PI / 2
-  page.position.set(0, 0.112, 0.14)
-  ui.add(page)
   const texture = new TextureLoader().load(image, (t) => {
     // Crop the screenshot to the plane's shape, keeping its top.
-    const ratio = (1360 / 850) / ((W - 0.2) / (D - 0.5))
+    const ratio = (1360 / 850) / ((W - 0.2) / (D - 0.5)) // the page's shape
     if (ratio < 1) { t.repeat.set(1, ratio); t.offset.set(0, 1 - ratio) } else { t.repeat.set(1 / ratio, 1); t.offset.set((1 - 1 / ratio) / 2, 0) }
     screen.map = t
     screen.color.set('#ffffff')
@@ -90,70 +72,44 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
 
-  // API: a board of chips, some of them busy.
-  const cols = 9
-  const rows = 6
-  const chips = new InstancedMesh(new RoundedBoxGeometry(0.36, 0.2, 0.32, 2, 0.03), dark, cols * rows)
-  const busy: Mesh<RoundedBoxGeometry, MeshStandardMaterial>[] = []
-  const o = new Object3D()
-  for (let i = 0; i < cols * rows; i++) {
-    const x = ((i % cols) - (cols - 1) / 2) * 0.52
-    const z = (Math.floor(i / cols) - (rows - 1) / 2) * 0.52
-    const h = 0.5 + ((i * 37) % 11) / 8
-    const on = (i * 7) % 13 === 0
-    o.position.set(x, 0.1 + 0.1 * h, z)
-    o.scale.set(on ? 0 : 1, h, on ? 0 : 1)
-    o.updateMatrix()
-    chips.setMatrixAt(i, o.matrix)
-    if (on) {
-      const m = new Mesh(new RoundedBoxGeometry(0.36, 0.2, 0.32, 2, 0.03), hot.clone())
-      m.position.set(x, 0.1 + 0.1 * h, z)
-      m.scale.y = h
-      api.add(m)
-      busy.push(m)
-    }
-  }
-  api.add(chips)
-
-  // Database: three drums with a lit seam on each disk.
-  const disk = new CylinderGeometry(0.62, 0.62, 0.24, 48)
-  const seam = new TorusGeometry(0.62, 0.018, 8, 64)
-  for (const x of [-1.6, 0, 1.6]) {
-    for (let k = 0; k < 3; k++) {
-      const m = new Mesh(disk, k % 2 ? dark : light)
-      m.position.set(x, 0.24 + k * 0.29, 0)
-      const s = new Mesh(seam, hot)
-      s.rotation.x = Math.PI / 2
-      s.position.set(x, 0.24 + k * 0.29 + 0.145, 0)
-      db.add(m, s)
-    }
-  }
-
-  // Wires and the packets that run along them.
-  const posts = [[-2.15, 1.35], [2.15, 1.35], [-2.15, -1.35], [2.15, -1.35]]
-  const wireGeo = new BufferGeometry()
-  wireGeo.setAttribute('position', new BufferAttribute(new Float32Array(posts.length * 6), 3))
-  spin.add(new LineSegments(wireGeo, new LineBasicMaterial({ color: '#6b7280', transparent: true, opacity: 0.7 })))
   const glow = glowTexture()
+  const animate = [buildInterface(ui, screen), buildApi(api, glow), buildDatabase(db)]
+
+  // Posts hold the layers apart, and packets run along them.
+  const posts = [[-2.2, 1.4], [2.2, 1.4], [-2.2, -1.4], [2.2, -1.4]]
+  const collar = new TorusGeometry(0.07, 0.022, 10, 28)
+  layers.forEach((g) => posts.forEach(([x, z]) => {
+    const m = new Mesh(collar, light)
+    m.rotation.x = Math.PI / 2
+    m.position.set(x, 0.11, z)
+    if (g !== ui) g.add(m)
+  }))
+  const steel = new MeshStandardMaterial({ color: '#9aa1ad', metalness: 0.35, roughness: 0.4 })
+  const rod = new CylinderGeometry(0.022, 0.022, 1, 12)
+  const spans = posts.flatMap(([x, z]) => [0, 1].map((i) => ({ i, x, z })))
+  const rods = new InstancedMesh(rod, steel, spans.length)
+  rods.frustumCulled = false
+  spin.add(rods)
+  const o = new Object3D()
+  const corner = new Vector3()
+  const upright = new Vector3(0, 1, 0)
+  const from = new Vector3()
+  const to = new Vector3()
+  // The point on a post at a layer, which moves with that layer.
+  const joint = (v: Vector3, layer: number, x: number, z: number) => v.copy(layers[layer].position).add(corner.set(x, 0, z))
   const packets = Array.from({ length: 10 }, (_, i) => {
     const s = new Sprite(new SpriteMaterial({ map: glow, color: ACCENT, blending: AdditiveBlending, depthWrite: false, transparent: true }))
     s.scale.setScalar(0.5)
-    s.userData = { post: posts[i % posts.length], pace: 0.09 + (i % 3) * 0.03, from: i / 10, up: i % 2 === 0 }
+    s.userData = { post: posts[i % posts.length], pace: 0.09 + (i % 3) * 0.03, start: i / 10, up: i % 2 === 0 }
     spin.add(s)
     return s
   })
   const lamp = new PointLight(ACCENT, 26, 9)
   spin.add(lamp)
+  layers.forEach(fuse)
   castShadows(spin)
 
-  // Light spilling from the busy chips.
-  const halos = busy.map((m) => {
-    const s = new Sprite(new SpriteMaterial({ map: glow, color: ACCENT, blending: AdditiveBlending, depthWrite: false, transparent: true }))
-    s.position.copy(m.position)
-    s.position.y += 0.1
-    api.add(s)
-    return s
-  })
+  layers.forEach((g) => g.traverse((o) => { if (o.userData.catches) o.castShadow = false }))
 
   // Dust, for depth.
   const dust = new BufferGeometry()
@@ -179,6 +135,7 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   let rush = 1
   let last = 0
   let frame = 0
+  let frames = 0
   let visible = true
   let size = { w: 1, h: 1 }
 
@@ -203,28 +160,32 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
       g.position.z = out[i] * (canvas.clientWidth < 700 ? 0.5 : 1.1)
       trims[i].emissiveIntensity = 0.35 + ease.lift[i] * 3 + out[i] * 2.2
     })
-    const top = ui.position.y
-    const bottom = db.position.y
-    const p = wireGeo.attributes.position
-    posts.forEach(([x, z], i) => { p.setXYZ(i * 2, x, bottom, z); p.setXYZ(i * 2 + 1, x, top, z) })
-    p.needsUpdate = true
-    packets.forEach((s) => {
-      const { post, pace, from, up } = s.userData
-      const t = (from + flow * pace) % 1
-      s.position.set(post[0], bottom + (top - bottom) * (up ? t : 1 - t), post[1])
-      s.material.opacity = Math.min(1, t * 8, (1 - t) * 8)
+    layers.forEach((_, i) => animate[i](time, out[i], k))
+    spans.forEach(({ i, x, z }, n) => {
+      joint(from, i, x, z)
+      joint(to, i + 1, x, z)
+      o.position.lerpVectors(from, to, 0.5)
+      to.sub(from)
+      o.scale.set(1, to.length(), 1)
+      o.quaternion.setFromUnitVectors(upright, to.normalize())
+      o.updateMatrix()
+      rods.setMatrixAt(n, o.matrix)
     })
-    busy.forEach((m, i) => {
-      const beat = (1 + Math.sin(time * 2.2 + i * 1.7)) / 2
-      m.material.emissiveIntensity = 0.3 + beat * 1.5
-      halos[i].material.opacity = 0.12 + beat * 0.4
-      halos[i].scale.setScalar(0.9 + beat * 0.5)
+    rods.instanceMatrix.needsUpdate = true
+    packets.forEach((s) => {
+      const { post, pace, start, up } = s.userData
+      const t = (start + flow * pace) % 1
+      const along = (up ? 1 - t : t) * 2
+      const i = along < 1 ? 0 : 1
+      joint(from, i, post[0], post[1])
+      joint(to, i + 1, post[0], post[1])
+      s.position.lerpVectors(from, to, along - i)
+      s.material.opacity = Math.min(1, t * 8, (1 - t) * 8)
     })
     lamp.position.set(Math.sin(time * 0.5) * 1.5, (api.position.y + db.position.y) / 2 + 0.3, 1)
     specks.rotation.y = time * 0.012 + ease.x * 0.04
   }
 
-  const corner = new Vector3()
   function place() {
     labels.forEach((el, i) => {
       if (!el) return
@@ -235,6 +196,8 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
   }
 
   function draw() {
+    // The parts move slowly, so shadows are redrawn every other frame.
+    renderer.shadowMap.needsUpdate = still || (frames++ & 1) === 0
     scene.updateMatrixWorld()
     place()
     renderer.render(scene, camera)
@@ -259,7 +222,8 @@ export function mountStack(canvas: HTMLCanvasElement, { image, labels = [], stil
     const h = canvas.clientHeight
     if (!w || !h) return
     size = { w, h }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2))
+    // Very large sharp screens get slightly fewer pixels, to stay smooth.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2, Math.max(1, Math.sqrt(4.5e6 / (w * h)))))
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
