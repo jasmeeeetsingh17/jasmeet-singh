@@ -21,7 +21,7 @@ export function Schema() {
   const usedBy = tables.filter((x) => x.links.includes(active)).map((x) => x.name)
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-page">
-      <Scene3D kind="database" value={active} options={{ tables }} onPick={setActive} className="h-60 border-b border-line sm:h-80" />
+      <Scene3D kind="campus" value={active} options={{ tables }} onPick={setActive} className="h-64 border-b border-line sm:h-96" />
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div ref={row} role="group" aria-label="Database tables" className="flex gap-2 overflow-x-auto p-4 sm:flex-col sm:p-6">
           {tables.map(({ name }) => {
