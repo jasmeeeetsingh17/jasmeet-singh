@@ -1,24 +1,26 @@
 // The 3D scenes below the hero. They share one renderer, which draws each visible scene in turn
 // and copies the result to that scene's own canvas. Scenes off screen cost nothing.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, Group,
+  ACESFilmicToneMapping, BoxGeometry, CanvasTexture, Color, CylinderGeometry, Group,
   IcosahedronGeometry, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, PerspectiveCamera, NoToneMapping, PCFShadowMap, PlaneGeometry, PointLight, Quaternion, Raycaster, Scene, Sprite,
-  SpriteMaterial, SRGBColorSpace, type Texture, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer, WireframeGeometry,
+  Object3D, PerspectiveCamera, NoToneMapping, PCFShadowMap, PlaneGeometry, Quaternion, Raycaster, Scene,   SRGBColorSpace, type Texture, TorusGeometry, Vector2, Vector3, WebGLRenderer, WireframeGeometry,
 } from 'three'
 import type { Certificate, Table } from '../data'
 import type { Day } from '../live'
 import { disposeAll } from './dispose'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { ACCENT, castShadows, dark, hot, keyLight, metal, studio } from './look'
+import { campus, cinema, planet } from './projects'
+import { glow, word } from './sprites'
+import { ACCENT, castShadows, hot, keyLight, metal, studio } from './look'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
 
 // What each scene needs to be told.
 export type SceneOptions = {
-  laptop: { image: string; turn?: number }
-  database: { tables: Table[] }
+  planet: { image: string }
+  campus: { tables: Table[] }
+  cinema: { image: string }
   globe: { skills: string[]; usable: string[] }
   city: { days: Day[] }
   certificates: { items: Certificate[] }
@@ -27,7 +29,7 @@ export type SceneOptions = {
 export type SceneKind = keyof SceneOptions
 type Common = { still?: boolean; onPick?: (id: string) => void; onHover?: (index: number | null) => void }
 type Tick = { dt: number; time: number; pointer: Vector2; progress: number }
-type Built = {
+export type Built = {
   update: (tick: Tick) => void
   fit?: (aspect: number) => void
   set?: (value: string) => void
@@ -37,7 +39,8 @@ type Built = {
   hover?: (id: string | null) => void
   tap?: (id: string | null, x: number) => void
 }
-type Kinds = { [K in SceneKind]: (scene: Scene, camera: PerspectiveCamera, options: SceneOptions[K] & Common & { narrow: boolean }, redraw: () => void) => Built }
+export type Builder<K extends SceneKind> = (scene: Scene, camera: PerspectiveCamera, options: SceneOptions[K] & Common & { narrow: boolean }, redraw: () => void) => Built
+type Kinds = { [K in SceneKind]: Builder<K> }
 type Item = {
   canvas: HTMLCanvasElement
   ctx: CanvasRenderingContext2D
@@ -215,41 +218,6 @@ export async function mountScene<K extends SceneKind>(canvas: HTMLCanvasElement,
 
 /* Helpers */
 
-function glow(size: number, color = ACCENT) {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-  r.addColorStop(0, 'rgba(255,255,255,1)')
-  r.addColorStop(0.25, 'rgba(255,255,255,.45)')
-  r.addColorStop(1, 'rgba(255,255,255,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 64, 64)
-  const s = new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), color, blending: AdditiveBlending, depthWrite: false, transparent: true }))
-  s.scale.setScalar(size)
-  return s
-}
-
-// White text on a transparent card; the material colour tints it.
-function word(text: string, height: number) {
-  const c = document.createElement('canvas')
-  const g = c.getContext('2d')!
-  const font = '600 64px "Archivo Variable", system-ui, sans-serif'
-  g.font = font
-  c.width = Math.ceil(g.measureText(text).width) + 24
-  c.height = 88
-  g.font = font
-  g.fillStyle = '#fff'
-  g.textBaseline = 'middle'
-  g.fillText(text, 12, 46)
-  const map = new CanvasTexture(c)
-  map.colorSpace = SRGBColorSpace
-  const s = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }))
-  s.userData.size = [(c.width / c.height) * height, height]
-  s.scale.set((c.width / c.height) * height, height, 1)
-  return s
-}
-
 // The printed face of a certificate plaque.
 function plaque(c: Certificate, back: boolean) {
   const canvas = document.createElement('canvas')
@@ -291,161 +259,9 @@ function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
 /* Scenes */
 
 const kinds: Kinds = {
-  // A laptop that opens as it scrolls into view, with a real screenshot on its screen.
-  laptop(scene, camera, { image, turn = -0.35, still }, redraw) {
-    const body = new Group()
-    scene.add(body)
-    const base = new Mesh(new RoundedBoxGeometry(4.4, 0.16, 3, 4, 0.07), metal())
-    base.position.y = -0.08
-    body.add(base)
-    const deck = new Mesh(new BoxGeometry(3.9, 0.012, 1.42), dark())
-    deck.position.set(0, 0.002, -0.42)
-    body.add(deck)
-    const keys = new InstancedMesh(new RoundedBoxGeometry(0.235, 0.05, 0.225, 2, 0.02), new MeshStandardMaterial({ color: '#2b2f37', roughness: 0.6, metalness: 0.2 }), 70)
-    const o = new Object3D()
-    for (let i = 0; i < 70; i++) {
-      o.position.set(((i % 14) - 6.5) * 0.27, 0.03, -0.96 + Math.floor(i / 14) * 0.27)
-      o.updateMatrix()
-      keys.setMatrixAt(i, o.matrix)
-    }
-    body.add(keys)
-    const pad = new Mesh(new RoundedBoxGeometry(1.4, 0.012, 0.8, 2, 0.005), new MeshStandardMaterial({ color: '#4a505c', metalness: 0.6, roughness: 0.4 }))
-    pad.position.set(0, 0.003, 0.88)
-    body.add(pad)
-
-    const lid = new Group()
-    lid.position.set(0, 0.02, -1.47)
-    body.add(lid)
-    const shell = new Mesh(new RoundedBoxGeometry(4.4, 0.09, 2.86, 4, 0.04), metal())
-    shell.position.set(0, 0.045, 1.43)
-    lid.add(shell)
-    const bezel = new Mesh(new PlaneGeometry(4.3, 2.76), new MeshBasicMaterial({ color: '#08090b' }))
-    bezel.rotation.x = Math.PI / 2
-    bezel.position.set(0, -0.002, 1.43)
-    lid.add(bezel)
-    const glass = new MeshBasicMaterial({ color: '#0b0c0f', toneMapped: false })
-    const screen = new Mesh(new PlaneGeometry(4.1, 4.1 / 1.6), glass)
-    screen.rotation.x = Math.PI / 2
-    screen.position.set(0, -0.006, 1.45)
-    lid.add(screen)
-    const map = new TextureLoader().load(image, () => { glass.map = map; glass.needsUpdate = true; redraw() })
-    map.colorSpace = SRGBColorSpace
-    map.anisotropy = 8
-
-    const under = glow(7)
-    under.position.set(0, -0.1, -2.4)
-    under.material.opacity = 0.35
-    scene.add(under)
-    const lamp = new PointLight(ACCENT, 14, 8)
-    lamp.position.set(-2.6, 0.8, -1.8)
-    scene.add(lamp)
-
-    camera.position.set(0, 2.5, 8)
-    let open = still ? 1 : 0
-    let shut = false
-    let spin = 0
-    body.userData.id = 'laptop'
-    let rx = 0
-    let ry = turn
-    return {
-      targets: [body],
-      tap(id) { if (id) shut = !shut },
-      drag(dx) { spin = clamp(spin + dx * 0.009, -2.4, 2.4) },
-      fit() { camera.lookAt(0, 0.84, -0.5) },
-      update({ dt, time: t, pointer, progress: p }) {
-        const target = shut ? 0 : still ? 1 : clamp((p - 0.3) / 0.55, 0, 1)
-        spin += (0 - spin) * follow(dt, 0.9)
-        open += (target - open) * follow(dt, still ? 99 : 5)
-        const ease = open * open * (3 - 2 * open)
-        lid.rotation.x = -ease * 1.86
-        glass.color.setScalar(glass.map ? clamp((ease - 0.35) * 2, 0.04, 1) : 0.05)
-        rx += (pointer.y * 0.1 - rx) * follow(dt, 5)
-        ry += (turn * (1.9 - ease * 0.9) + pointer.x * 0.28 - ry) * follow(dt, 5)
-        body.rotation.set(rx, ry + spin, 0)
-        body.position.y = Math.sin(t * 0.9) * 0.03
-        lamp.intensity = 4 + ease * 12
-      },
-    }
-  },
-
-  // CampusFlow's tables as drums, joined by their foreign keys.
-  database(scene, camera, { tables, still, narrow }) {
-    const spots: Record<string, [number, number, number]> = { departments: [-3.3, 0.75, -0.3], subjects: [-1.75, -1.05, 0.7], classes: [0.25, 0.7, 0], enrollments: [3.2, 0.7, -0.2], user: [1.95, -1.05, 0.8] }
-    const root = new Group()
-    scene.add(root)
-    const drum = new CylinderGeometry(0.5, 0.5, 0.2, 40)
-    const seam = new TorusGeometry(0.5, 0.018, 8, 56)
-    const nodes: Record<string, { g: Group; seams: MeshStandardMaterial; skin: MeshStandardMaterial; text: Sprite; level: number }> = {}
-    for (const { name } of tables) {
-      const g = new Group()
-      g.userData.id = name
-      const seams = new MeshStandardMaterial({ color: '#8b919c', metalness: 0.6, roughness: 0.3, emissive: ACCENT, emissiveIntensity: 0 })
-      const skin = metal()
-      for (let k = 0; k < 3; k++) {
-        const m = new Mesh(drum, skin)
-        m.position.y = (k - 1) * 0.25
-        const s = new Mesh(seam, seams)
-        s.rotation.x = Math.PI / 2
-        s.position.y = m.position.y + 0.1
-        g.add(m, s)
-      }
-      const text = word(name, narrow ? 0.52 : 0.36)
-      text.position.y = narrow ? -0.78 : -0.72
-      g.add(text)
-      g.position.set(...spots[name])
-      g.userData.home = g.position.y
-      root.add(g)
-      nodes[name] = { g, seams, skin, text, level: 0 }
-    }
-    const edges = tables.flatMap((t) => t.links.map((to) => {
-      const a = new Vector3(...spots[t.name])
-      const b = new Vector3(...spots[to])
-      const mid = a.clone().lerp(b, 0.5)
-      mid.z -= 0.7
-      const curve = new CatmullRomCurve3([a, mid, b])
-      const line = new Mesh(new TubeGeometry(curve, 32, 0.022, 8), new MeshStandardMaterial({ color: '#6b7280', emissive: ACCENT, emissiveIntensity: 0, roughness: 0.5 }))
-      const packet = glow(0.5)
-      root.add(line, packet)
-      return { from: t.name, to, curve, line, packet, level: 0 }
-    }))
-    let active = 'classes'
-    let turn = 0
-    const grey = new Color('#a8aeb9')
-    const white = new Color('#ffffff')
-    const orange = new Color(ACCENT)
-    const linked = (n: string) => edges.some((e) => (e.from === active && e.to === n) || (e.to === active && e.from === n))
-    return {
-      targets: Object.values(nodes).map((n) => n.g),
-      set(name) { active = name },
-      drag(dx) { turn = clamp(turn + dx * 0.006, -1.1, 1.1) },
-      fit(aspect) { camera.position.set(0, 1.5, Math.max(9.4, 18.8 / aspect)); camera.lookAt(0, -0.12, 0) },
-      update({ dt, time: t, pointer }) {
-        const k = follow(dt, still ? 99 : 6)
-        turn += (0 - turn) * follow(dt, 0.6)
-        root.rotation.y += (pointer.x * 0.16 + turn - root.rotation.y) * k
-        root.rotation.x += (pointer.y * 0.07 - root.rotation.x) * k
-        Object.entries(nodes).forEach(([name, n], i) => {
-          const goal = name === active ? 1 : linked(name) ? 0.4 : 0
-          n.level += (goal - n.level) * k
-          n.g.position.y = n.g.userData.home + Math.sin(t * 0.9 + i * 1.3) * 0.05
-          n.g.scale.setScalar(1 + n.level * 0.14)
-          n.seams.emissiveIntensity = n.level * 1.8
-          n.skin.emissive.set(ACCENT)
-          n.skin.emissiveIntensity = name === active ? n.level * 0.55 : 0
-          n.skin.color.set('#3a3f49').lerp(orange, name === active ? n.level * 0.85 : 0)
-          n.text.material.color.copy(grey).lerp(white, clamp(n.level * 2.5, 0, 1))
-        })
-        edges.forEach((e, i) => {
-          const on = e.from === active || e.to === active
-          e.level += ((on ? 1 : 0) - e.level) * k
-          e.line.material.emissiveIntensity = e.level * 1.1
-          const p = (t * 0.28 + i * 0.23) % 1
-          e.curve.getPoint(p, e.packet.position)
-          e.packet.material.opacity = e.level * Math.min(1, p * 6, (1 - p) * 6)
-        })
-      },
-    }
-  },
+  planet,
+  campus,
+  cinema,
 
   // Every skill on a globe. Picking one turns it to the front.
   globe(scene, camera, { skills, usable, still }) {
