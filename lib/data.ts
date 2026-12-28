@@ -22,7 +22,7 @@ export const me = {
   name: 'Jasmeet Singh',
   email: 'jasmeetsingh1710@gmail.com',
   github: gh,
-  linkedin: 'https://www.linkedin.com/in/jasmeet-singh-7a6387239/',
+  linkedin: 'https://www.linkedin.com/in/jasmeetsingh-dev/',
 }
 
 export const resume = '/Jasmeet-Singh-Resume.pdf'
