@@ -10,7 +10,7 @@ export const styles = {
   link: 'font-semibold underline underline-offset-4 hover:text-hot',
   h2: 'slide text-4xl sm:text-5xl',
   // The negative scroll margin keeps menu links from stopping too far above the heading.
-  section: 'glow wrap pt-20 -scroll-mt-8 sm:pt-28 sm:-scroll-mt-14',
+  section: 'glow wrap pt-18 -scroll-mt-10 sm:pt-28 sm:-scroll-mt-14',
 }
 
 // A link that opens in a new tab.
@@ -20,7 +20,7 @@ export function Ext({ href, className, children }: { href: string; className?: s
 
 // A project's technologies, as small tags.
 export function Tags({ list, className }: { list: string[]; className?: string }) {
-  return <ul className={`flex flex-wrap gap-2 ${className ?? ''}`}>{list.map((s) => <li key={s} className="rounded-full border border-(--edge) bg-ink/5 px-3 py-0.5 text-sm text-soft">{s}</li>)}</ul>
+  return <ul className={`flex flex-wrap gap-1.5 sm:gap-2 ${className ?? ''}`}>{list.map((s) => <li key={s} className="rounded-full border border-(--edge) bg-ink/5 px-2.5 py-0.5 text-[13px] sm:px-3 sm:text-sm text-soft">{s}</li>)}</ul>
 }
 
 // The arrow on links that leave the site.

@@ -32,19 +32,19 @@ export function Contact() {
   return (
     <section id="contact" className="mt-16 text-coal sm:mt-24">
       <Scene3D kind="wave" options={{}} className="h-32 sm:h-48" />
-      <div className="bg-accent"><div className="wrap grid grid-cols-1 gap-8 pt-6 pb-12 sm:gap-14 sm:pb-16 lg:grid-cols-2">
+      <div className="bg-accent"><div className="wrap grid grid-cols-1 gap-3 pt-6 pb-12 sm:gap-14 sm:pb-16 lg:grid-cols-2">
         <div>
-          <h2 className="slide text-5xl sm:text-6xl">Let’s build something</h2>
-          <p className="mt-6 text-xl font-medium">I’m looking for backend and full-stack roles.</p>
+          <h2 className="slide text-5xl max-[21rem]:text-[2.6rem] sm:text-6xl">Let’s build something</h2>
+          <p className="slide mt-6 text-xl font-medium">I’m looking for backend and <span className="whitespace-nowrap">full-stack</span> roles.</p>
           <a href={`mailto:${me.email}`} className="mt-4 inline-flex min-h-11 items-center text-lg font-bold break-all hover:underline focus-visible:outline-coal sm:mt-6 sm:text-2xl">{me.email}</a>
-          <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
-            <button type="button" onClick={copy} className={`${styles.onHot} gap-2 max-sm:px-4`}><Icon name="Email" />Copy email</button>
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+            <button type="button" onClick={copy} className={`${styles.onHot} gap-2 max-sm:col-span-2`}><Icon name="Email" />Copy email</button>
             <Ext href={me.linkedin} className={`${styles.onHot} gap-2 max-sm:px-4`}><Icon name="LinkedIn" />LinkedIn</Ext>
             <Ext href={me.github} className={`${styles.onHot} gap-2 max-sm:px-4`}><Icon name="GitHub" />GitHub</Ext>
           </div>
           <p role="status" className="mt-3 min-h-7 font-semibold">{copied}</p>
         </div>
-        <form onSubmit={submit} className="rounded-3xl border border-white/45 bg-white/20 p-5 shadow-xl shadow-black/10 sm:p-8">
+        <form onSubmit={submit} className="rise rounded-3xl border border-white/45 bg-white/20 p-5 shadow-xl shadow-black/10 sm:p-8">
           <label htmlFor="name" className="font-bold">Your name</label>
           <input id="name" name="name" autoComplete="name" required pattern=".*\S.*" value={form.name} onChange={set} className={field} />
           <label htmlFor="message" className="mt-5 block font-bold">Message</label>
