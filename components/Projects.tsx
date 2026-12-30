@@ -17,13 +17,13 @@ export function Projects() {
               {/* A plain img, because the 3D scene uses this same file and it should only download once. */}
               <img src={p.image!.src} alt={p.image!.alt} width={1360} height={850} loading="lazy" className="h-auto w-full" />
             </Scene3D>
-            <div className={`p-5 sm:p-8 ${i ? 'pt-2 sm:pt-2' : 'max-lg:pt-2 lg:py-10 lg:pr-10 lg:pl-4'}`}>
+            <div className={`p-5 max-sm:pb-2 sm:p-8 ${i ? 'pt-2 sm:pt-2' : 'max-lg:pt-2 lg:py-10 lg:pr-10 lg:pl-4'}`}>
               <h3 className="text-3xl font-extrabold sm:text-4xl">{p.name}</h3>
               <p className="mt-3 text-lg leading-normal">{p.summary}</p>
               <Tags list={p.skills} className="mt-5" />
-              <div className="mt-6 flex flex-wrap gap-3">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} gap-1.5 px-5`}>{labels[k]}<Out /></Ext>)}</div>
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n, all) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} ${!n && all.length % 2 ? 'max-sm:col-span-2' : ''} gap-1.5 px-5`}>{labels[k]}<Out /></Ext>)}</div>
               {p.details && (
-                <details className="group mt-7 border-t border-line">
+                <details className="group mt-6 border-t sm:mt-7 border-line">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">Features<span aria-hidden="true" className="text-2xl leading-none text-hot transition-transform group-open:rotate-45">+</span></summary>
                   <dl className="space-y-4 pb-3">{p.details.map(([title, text]) => <div key={title}><dt className="font-semibold">{title}</dt><dd className="text-soft">{text}</dd></div>)}</dl>
                 </details>

@@ -9,8 +9,8 @@ import type { Certificate } from '../data'
 import { disposeAll } from './dispose'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { screen } from './screen'
-import { glow, word } from './sprites'
-import { ACCENT, castShadows, hot, isLight, keyLight, metal, prepare, studio } from './look'
+import { word } from './sprites'
+import { ACCENT, castShadows, hot, keyLight, metal, prepare, studio } from './look'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
@@ -251,7 +251,7 @@ function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
 const kinds: Kinds = {
   screen,
 
-  // Each certificate is a plaque. Pick one to bring it forward, tap it to see its back.
+  // Each certificate is a plaque. `set` takes the one to bring forward and the side to show, as in "postman|back".
   certificates(scene, camera, { items, still }) {
     const W = 3.4
     const H = 2.15
@@ -304,29 +304,17 @@ const kinds: Kinds = {
       root.add(g)
       return { id: c.id, g, trim, angle: 0, rest: 0, level: 0 }
     })
-    // They stand over a lit plinth.
-    const plinth = new Group()
-    plinth.position.set(-0.1, -1.62, 0)
-    const top = new Mesh(new CylinderGeometry(2.3, 2.4, 0.16, 96), metal())
-    if (isLight()) { top.material.color.set('#c4c9d2'); top.material.metalness = 0.1 }
-    const halo = new Mesh(new TorusGeometry(2.36, 0.022, 10, 120), hot(1))
-    halo.rotation.x = Math.PI / 2
-    plinth.add(top, halo)
-    scene.add(plinth)
-    const shine = glow(7)
-    shine.position.set(-0.4, -0.2, -2.6)
-    shine.material.opacity = 0.35
-    scene.add(shine)
     let active = items[0].id
     let over: string | null = null
-    const front = () => cards.find((c) => c.id === active)!
     return {
       targets: cards.map((c) => c.g),
       hover(id) { over = id },
-      // Tapping the plaque in front turns it over; the others come forward through `set`.
-      tap(id) { if (id === active) { const c = front(); c.rest = Math.round(c.rest / Math.PI + 1) * Math.PI } },
-      set(id) { active = id; cards.forEach((c) => { if (c.id !== id) c.rest = Math.round(c.rest / (Math.PI * 2)) * Math.PI * 2 }) },
-      fit(aspect) { camera.position.set(0, 0.9, Math.max(8.3, 11.8 / aspect)); camera.lookAt(0, -0.42, 0) },
+      set(value) {
+        const [id, side] = value.split('|')
+        active = id
+        cards.forEach((c) => { c.rest = c.id === id && side === 'back' ? Math.PI : 0 })
+      },
+      fit(aspect) { camera.position.set(0.15, 0.4, Math.max(8.6, 11.6 / aspect)); camera.lookAt(0.15, 0.2, 0) },
       update({ dt, time: t, pointer }) {
         const k = follow(dt, still ? 99 : 5)
         const first = cards.findIndex((c) => c.id === active)

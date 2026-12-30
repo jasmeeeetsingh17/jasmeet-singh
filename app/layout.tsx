@@ -4,7 +4,7 @@ import '@fontsource-variable/archivo/standard.css'
 import { themeScript } from '@/components/theme-script'
 import './globals.css'
 
-const title = 'Jasmeet Singh, backend and full-stack developer'
+const title = 'Jasmeet Singh'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://jasmeet-portfolio-delta.vercel.app'),

@@ -94,7 +94,7 @@ export function Header() {
       </header>
       {/* On phones the sections sit in a tab bar, within reach of a thumb. */}
       <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-(--edge) bg-page/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden">
-        <ul className="relative mx-auto grid max-w-xl grid-cols-5">
+        <ul className="relative mx-auto grid max-w-xl overflow-x-clip grid-cols-5">
           <li aria-hidden="true" style={{ translate: `${Math.max(0, spot) * 100}% 0` }} className={`pointer-events-none absolute inset-y-0 left-0 w-1/5 transition-[translate,opacity] duration-400 ease-[cubic-bezier(.3,1.35,.5,1)] ${spot < 0 ? 'opacity-0' : ''}`}>
             <span className="mx-auto block h-0.5 w-8 rounded-full bg-hot" />
           </li>
