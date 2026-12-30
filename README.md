@@ -1,16 +1,14 @@
 # Jasmeet Singh's portfolio
 
-My personal portfolio website, with interactive 3D scenes for my projects and certificates.
+My personal portfolio website. It shows my projects, experience, skills and education.
 
 Live site: https://jasmeet-portfolio-delta.vercel.app
 
 Built with Next.js, TypeScript, Tailwind CSS and Three.js.
 
-## Run it
+To run it on your computer:
 
 ```bash
 npm install
 npm run dev
 ```
-
-Then open http://localhost:3000. All the text on the site is in `lib/data.ts`.
