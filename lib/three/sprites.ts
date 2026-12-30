@@ -1,9 +1,9 @@
 // Small helpers shared by the 3D scenes.
 import {
-  AdditiveBlending, CanvasTexture, type Group, InstancedMesh, type Material, Mesh, Sprite, SpriteMaterial, SRGBColorSpace,
+  AdditiveBlending, CanvasTexture, NormalBlending, type Group, InstancedMesh, type Material, Mesh, Sprite, SpriteMaterial, SRGBColorSpace,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { ACCENT } from './look'
+import { ACCENT, inks, isLight } from './look'
 
 export function glow(size: number, color = ACCENT) {
   const c = document.createElement('canvas')
@@ -15,12 +15,12 @@ export function glow(size: number, color = ACCENT) {
   r.addColorStop(1, 'rgba(255,255,255,0)')
   g.fillStyle = r
   g.fillRect(0, 0, 64, 64)
-  const s = new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), color, blending: AdditiveBlending, depthWrite: false, transparent: true }))
+  const s = new Sprite(new SpriteMaterial({ map: new CanvasTexture(c), color, blending: isLight() ? NormalBlending : AdditiveBlending, depthWrite: false, transparent: true }))
   s.scale.setScalar(size)
   return s
 }
 
-// White text on a transparent card; the material colour tints it.
+// Text on a transparent card. It is drawn in white, and the material colour tints it.
 export function word(text: string, height: number) {
   const c = document.createElement('canvas')
   // Drawn by the processor, because some graphics cards leave gaps in small letters.
@@ -35,7 +35,7 @@ export function word(text: string, height: number) {
   g.fillText(text, 12, 46)
   const map = new CanvasTexture(c)
   map.colorSpace = SRGBColorSpace
-  const s = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }))
+  const s = new Sprite(new SpriteMaterial({ map, color: inks().strong, transparent: true, depthWrite: false, toneMapped: false }))
   s.userData.size = [(c.width / c.height) * height, height]
   s.scale.set((c.width / c.height) * height, height, 1)
   return s

@@ -27,15 +27,15 @@ export function Contact() {
     window.location.href = `mailto:${me.email}?subject=${subject}&body=${encodeURIComponent(form.message.trim())}`
   }
 
-  const field = 'mt-2 block w-full rounded-xl border-2 border-page bg-transparent px-4 py-3 text-lg text-page focus-visible:outline-page'
+  const field = 'mt-2 block w-full rounded-xl border-2 border-coal bg-transparent px-4 py-3 text-lg text-coal focus-visible:outline-coal'
   return (
-    <section id="contact" className="mt-14 text-page sm:mt-20 lg:mt-28">
+    <section id="contact" className="mt-14 text-coal sm:mt-20 lg:mt-28">
       <Scene3D kind="wave" options={{}} className="h-40 sm:h-72" />
-      <div className="bg-hot"><div className="wrap grid grid-cols-1 gap-8 py-14 sm:gap-14 sm:py-20 lg:grid-cols-2 lg:py-28">
+      <div className="bg-accent"><div className="wrap grid grid-cols-1 gap-8 py-14 sm:gap-14 sm:py-20 lg:grid-cols-2 lg:py-28">
         <div>
           <h2 className="text-5xl sm:text-7xl">Let’s build something</h2>
           <p className="mt-6 text-xl font-medium">I’m looking for backend and full-stack roles.</p>
-          <a href={`mailto:${me.email}`} className="mt-4 inline-flex min-h-11 items-center text-lg font-bold break-all hover:underline focus-visible:outline-page sm:mt-6 sm:text-2xl">{me.email}</a>
+          <a href={`mailto:${me.email}`} className="mt-4 inline-flex min-h-11 items-center text-lg font-bold break-all hover:underline focus-visible:outline-coal sm:mt-6 sm:text-2xl">{me.email}</a>
           <div className="mt-4 grid grid-cols-3 gap-2 sm:flex sm:gap-3">
             <button type="button" onClick={copy} className={`${styles.onHot} max-sm:px-3`}><span className="sm:hidden">Copy</span><span className="max-sm:hidden">Copy email</span></button>
             <Ext href={me.linkedin} className={`${styles.onHot} max-sm:px-3`}>LinkedIn</Ext>

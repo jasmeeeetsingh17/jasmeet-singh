@@ -28,3 +28,17 @@ export function useLive<K extends LiveName>(name: K, fromServer: LiveData[K] | n
   }, [name, fromServer])
   return data
 }
+
+// The page itself can be a little old, so ask for today's numbers once it is open. Everything that shows them shares one request.
+let today: Promise<LiveData['year'] | null> | undefined
+export function useYear(fromServer: LiveData['year'] | null) {
+  const first = useLive('year', fromServer)
+  const [fresh, setFresh] = useState<LiveData['year'] | null>(null)
+  useEffect(() => {
+    let gone = false
+    today ??= fetch('/api/contributions').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    today.then((d) => { if (d && !gone) setFresh(d) })
+    return () => { gone = true }
+  }, [])
+  return fresh ?? first
+}

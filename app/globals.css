@@ -8,6 +8,20 @@
   --color-ink: #f3f4f6;
   --color-soft: #a8aeb9;
   --color-hot: #ff5b2e;
+  /* The same in both modes. */
+  --color-accent: #ff5b2e;
+  --color-coal: #0b0c0f;
+}
+
+/* Light mode. `hot` is a deeper orange, so it can be read as text. */
+[data-theme=light] {
+  color-scheme: light;
+  --color-page: #f3f4f6;
+  --color-panel: #ffffff;
+  --color-line: #d3d7de;
+  --color-ink: #14161a;
+  --color-soft: #555c69;
+  --color-hot: #c4380c;
 }
 
 @layer base {
@@ -38,16 +52,6 @@
 .stage:active { cursor: grabbing; }
 .stage.on { opacity: 1; }
 
-.tilt { perspective: 1100px; }
-.tilt-card { position: relative; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-.tilt-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 50%), rgb(255 91 46 / .2), transparent 70%); }
-.tilt-card > * { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tilt:hover .tilt-card { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
-  .tilt:hover .tilt-card::after { opacity: 1; }
-  .tilt:hover .tilt-card > * { transform: translateZ(var(--z, 0px)); }
-}
-
 /* The phone tab bar. `--tabs` is its height; the page leaves that much room at the bottom. */
 :root { --tabs: 3.75rem; }
 @media (max-height: 30rem) { :root { --tabs: 2.75rem; } .tab svg { display: none; } }
@@ -59,6 +63,23 @@
 /* A row of cards that is swiped sideways on phones. */
 .swipe { scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .swipe::-webkit-scrollbar { display: none; }
+
+/* Feature cards: the first layer lights the edge near the pointer, the second fills the card back in. */
+.spot { position: relative; isolation: isolate; background: var(--color-line); }
+.spot::before, .spot::after { content: ''; position: absolute; z-index: -1; border-radius: inherit; }
+.spot::before { inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(16rem circle at var(--x, 50%) var(--y, 50%), var(--color-hot), transparent 70%); }
+.spot::after { inset: 1px; background: radial-gradient(18rem circle at var(--x, -20rem) var(--y, -20rem), rgb(255 91 46 / .1), transparent 70%), var(--fill, var(--color-panel)); }
+@media (hover: hover) { .spots:hover .spot::before { opacity: 1; } }
+
+/* The score rings draw themselves as they scroll in. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .ring-fill { animation: ring linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .line-fill { animation: fill linear both; animation-timeline: view(); animation-range: cover 25% cover 75%; }
+  }
+}
+@keyframes fill { from { transform: scaleY(0); } }
+@keyframes ring { from { stroke-dasharray: 0 10; } }
 
 /* Sections rise as they scroll in, where the browser supports it. They are never hidden otherwise. */
 @media (prefers-reduced-motion: no-preference) {

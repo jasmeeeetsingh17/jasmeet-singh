@@ -30,6 +30,18 @@ export const resume = '/Jasmeet-Singh-Resume.pdf'
 // Featured projects get a large panel; the rest are listed together.
 export const projects: Project[] = [
   {
+    id: 'campusflow', name: 'CampusFlow', featured: true,
+    summary: 'A classroom management platform that simplifies administration and helps teachers and students stay in touch.',
+    details: [
+      ['Roles', 'Sign-in with separate student, teacher and admin roles.'],
+      ['Management', 'Screens for departments, subjects, classes and enrolments.'],
+      ['Invite codes', 'Students join a class with its unique invite code.'],
+    ],
+    skills: ['React.js', 'Express.js', 'PostgreSQL', 'TypeScript', 'Tailwind CSS', 'REST APIs', 'Refine', 'Drizzle ORM', 'Better Auth'],
+    links: { frontend: `${gh}/CampusFlow-FrontEnd-Final`, backend: `${gh}/CampusFlow-BackEnd-Final` },
+    image: { src: '/shots/campusflow.webp', alt: 'CampusFlow dashboard with sample totals for users, teachers, subjects, departments and classes' },
+  },
+  {
     id: 'travelsphere', name: 'TravelSphere', featured: true,
     summary: 'A travel site for India with an AI trip planner, booking requests and a full admin panel.',
     details: [
@@ -43,18 +55,6 @@ export const projects: Project[] = [
     image: { src: '/shots/travelsphere.webp', alt: 'TravelSphere trip search page with filters and trips to Rajasthan, Kerala, Goa and Kashmir' },
   },
   {
-    id: 'campusflow', name: 'CampusFlow', featured: true,
-    summary: 'A classroom management platform that simplifies administration and helps teachers and students stay in touch.',
-    details: [
-      ['Roles', 'Sign-in with separate student, teacher and admin roles.'],
-      ['Management', 'Screens for departments, subjects, classes and enrolments.'],
-      ['Invite codes', 'Students join a class with its unique invite code.'],
-    ],
-    skills: ['React.js', 'Express.js', 'PostgreSQL', 'TypeScript', 'Tailwind CSS', 'REST APIs', 'Refine', 'Drizzle ORM', 'Better Auth'],
-    links: { frontend: `${gh}/CampusFlow-FrontEnd-Final`, backend: `${gh}/CampusFlow-BackEnd-Final` },
-    image: { src: '/shots/campusflow.webp', alt: 'CampusFlow dashboard with sample totals for users, teachers, subjects, departments and classes' },
-  },
-  {
     id: 'movie-app', name: 'Movie App', featured: true,
     summary: 'Search for a film or browse popular titles from The Movie Database.',
     details: [['Debounced search', 'It waits until you stop typing, so it doesn’t call the API on every key press.']],
@@ -63,14 +63,14 @@ export const projects: Project[] = [
     image: { src: '/shots/movie-app.webp', alt: 'Movie App home page with a search bar above a list of films' },
   },
   {
-    id: 'studymate', name: 'StudyMate',
-    summary: 'A task manager for students with priorities, due dates, search and completion stats.',
-    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'Firebase'], links: { code: `${gh}/StudyMate` },
-  },
-  {
     id: 'rest-api', name: 'REST API',
     summary: 'User, blog and category endpoints with MongoDB models and hashed passwords.',
     skills: ['Next.js', 'MongoDB', 'JavaScript', 'REST APIs', 'Mongoose', 'bcrypt'], links: { code: `${gh}/REST_API` },
+  },
+  {
+    id: 'studymate', name: 'StudyMate',
+    summary: 'A task manager for students with priorities, due dates, search and completion stats.',
+    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'Firebase'], links: { code: `${gh}/StudyMate` },
   },
   {
     id: 'yelpcamp', name: 'YelpCamp',
@@ -99,9 +99,9 @@ export const experience: Job[] = [
 ]
 
 export const skills: Record<string, string[]> = {
-  frontend: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Tailwind CSS', 'Bootstrap'],
   backend: ['Node.js', 'Express.js', 'Next.js', 'PHP', 'REST APIs'],
   databases: ['PostgreSQL', 'MySQL', 'MongoDB'],
+  frontend: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Tailwind CSS', 'Bootstrap'],
   languages: ['C', 'C++', 'Java', 'Python'],
   tools: ['Git', 'GitHub', 'Postman', 'Arcjet'],
 }

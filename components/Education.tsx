@@ -1,19 +1,48 @@
-import { education } from '@/lib/data'
+import { education, type Course } from '@/lib/data'
 import { Certificates } from './Certificates'
-import { styles } from './ui'
+import { Heading, styles } from './ui'
+
+// The CGPA as a ring, out of 10.
+function Score({ value }: { value: string }) {
+  return (
+    <div className="relative grid size-24 shrink-0 place-items-center sm:size-28">
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 -rotate-90 fill-none stroke-[7]">
+        <circle cx="50" cy="50" r="44" className="stroke-line" />
+        <circle cx="50" cy="50" r="44" pathLength={10} strokeDasharray={`${value} 10`} className="ring-fill stroke-accent" />
+      </svg>
+      <p className="text-center leading-none"><span className="block text-2xl font-extrabold sm:text-3xl">{value}</span><span className="mt-1 block text-[13px] text-soft">CGPA</span></p>
+    </div>
+  )
+}
+
+const Text = ({ e, big }: { e: Course; big?: boolean }) => (
+  <div>
+    <h3 className={big ? 'text-4xl leading-none font-extrabold [font-stretch:115%] sm:text-6xl' : 'text-2xl sm:text-3xl'}>{e.name}</h3>
+    <p className={big ? 'mt-4 text-lg font-medium sm:text-xl' : 'mt-2 text-soft'}>{e.place}</p>
+    <p className={big ? 'mt-1 font-medium' : 'text-soft'}>{e.dates}</p>
+  </div>
+)
 
 export function Education() {
+  const now = education.filter((e) => e.status)
+  const done = education.filter((e) => !e.status)
   return (
     <section id="education" className={styles.section}>
-      <h2 className={styles.h2}>Education</h2>
-      <ul className="mt-8 border-t sm:mt-12 border-line">
-        {education.map((e) => (
-          <li key={e.id} className="flex items-center justify-between gap-4 border-b border-line py-5 sm:gap-6 sm:py-6">
-            <div><h3 className="text-xl sm:text-2xl">{e.name}</h3><p className="mt-1 text-soft">{e.place}</p><p className="text-soft">{e.dates}</p></div>
-            <p className="shrink-0 text-right leading-none"><span className={`block font-extrabold ${e.status ? 'text-2xl sm:text-4xl' : 'text-4xl sm:text-6xl'}`}>{e.status?.[0] ?? e.score}</span><span className="mt-1 block text-soft">{e.status?.[1] ?? 'CGPA'}</span></p>
-          </li>
+      <Heading api="/api/education">Education</Heading>
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* What I'm studying now, in colour; what I've finished beside it. */}
+        {now.map((e) => (
+          <article key={e.id} className="rise flex flex-col justify-between gap-10 rounded-[1.75rem] bg-accent p-6 text-coal sm:rounded-[2.5rem] sm:p-10">
+            <p className="flex w-fit items-center gap-2.5 rounded-full bg-coal px-5 py-2 font-semibold text-white"><span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />{e.status!.join(' ')}</p>
+            <Text e={e} big />
+          </article>
         ))}
-      </ul>
+        <ul className="grid gap-4 sm:gap-5">
+          {done.map((e) => (
+            <li key={e.id} className="rise flex items-center justify-between gap-5 rounded-[1.75rem] border border-line bg-panel p-6 sm:px-10 sm:py-7"><Text e={e} /><Score value={e.score!} /></li>
+          ))}
+        </ul>
+      </div>
       <Certificates />
     </section>
   )

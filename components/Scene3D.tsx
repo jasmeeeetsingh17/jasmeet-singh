@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTheme } from './Theme'
 import type { Mounted, SceneKind, SceneOptions } from '@/lib/three/scenes'
 
 type Props<K extends SceneKind> = {
@@ -20,6 +21,7 @@ export function Scene3D<K extends SceneKind>(props: Props<K>) {
   const scene = useRef<Mounted | null>(null)
   const latest = useRef(props)
   const [ready, setReady] = useState(false)
+  const theme = useTheme()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => { latest.current = props })
@@ -43,8 +45,8 @@ export function Scene3D<K extends SceneKind>(props: Props<K>) {
       }).catch(() => { if (!gone) setFailed(true) })
     }, { rootMargin: '600px' })
     near.observe(el)
-    return () => { gone = true; near.disconnect(); scene.current?.destroy(); scene.current = null }
-  }, [kind])
+    return () => { gone = true; near.disconnect(); scene.current?.destroy(); scene.current = null; setReady(false) }
+  }, [kind, theme])
   useEffect(() => { if (value) scene.current?.set(value) }, [value])
 
   if (failed && !children) return null

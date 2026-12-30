@@ -1,11 +1,11 @@
 // One scene for each featured project, about what the project does.
 import {
   BufferAttribute, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry,
-  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, Shape,
+  InstancedMesh, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, PointLight, Shape,
   ExtrudeGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector3, type BufferGeometry, type Material,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { ACCENT, hot, metal } from './look'
+import { ACCENT, hot, inks, isLight, metal } from './look'
 import type { Builder } from './scenes'
 import { fuse, glow, word } from './sprites'
 
@@ -92,6 +92,22 @@ export const planet: Builder<'planet'> = (scene, camera, { image, still }, redra
   root.add(card)
   photo(image, (map) => { print.map = map; print.color.set('#ffffff'); print.needsUpdate = true; redraw() })
 
+  // Clouds drift round it on their own.
+  const sky = new Group()
+  sky.position.copy(world.position)
+  const puff = new MeshPhysicalMaterial({ color: '#f4f6fa', roughness: 0.9 })
+  for (const [a, up, size] of [[0.5, 0.5, 1], [2.1, -0.2, 0.8], [3.7, 0.7, 0.9], [5.2, 0.1, 1.1]]) {
+    const cloud = new Group()
+    for (const [x, y, r] of [[-0.17, 0, 0.11], [0, 0.05, 0.16], [0.17, 0, 0.12]]) add(cloud, new SphereGeometry(r * size, 20, 14), puff, x * size, y * size, 0)
+    fuse(cloud)
+    cloud.position.setFromSphericalCoords(R + 0.3, Math.PI / 2 - up, a)
+    cloud.rotation.y = a
+    sky.add(cloud)
+  }
+  const air = new Mesh(new SphereGeometry(R + 0.13, 48, 32), new MeshPhysicalMaterial({ color: '#9db8ff', transparent: true, opacity: 0.07, roughness: 0.1, depthWrite: false }))
+  air.position.copy(world.position)
+  root.add(sky, air)
+
   const orbit = new Group()
   orbit.position.set(0, -1.15, 0.7)
   const plane = new Group()
@@ -136,6 +152,7 @@ export const planet: Builder<'planet'> = (scene, camera, { image, still }, redra
       card.position.y = 1.62 + Math.sin(t * 1.1) * 0.03
       pins.forEach((pin, i) => pin.scale.setScalar(pin.scale.x + ((i === front ? 1.15 : 0.8) - pin.scale.x) * follow(dt, still ? 99 : 6)))
       orbit.rotation.z = -t * 0.45
+      sky.rotation.y = t * 0.12
       root.rotation.x += (0.08 + pointer.y * 0.08 - root.rotation.x) * follow(dt, 4)
       root.rotation.y += (pointer.x * 0.25 - root.rotation.y) * follow(dt, 4)
     },
@@ -154,6 +171,7 @@ const BUILDINGS: Record<string, (g: Group, s: Skin) => void> = {
   // A hall.
   departments(g, { wall, roof }) {
     add(g, block(1.2, 0.7, 0.8, 0.04), wall, 0, 0.35, 0)
+    for (const x of [-0.39, -0.13, 0.13, 0.39]) add(g, new CylinderGeometry(0.045, 0.045, 0.62, 14), roof, x, 0.33, 0.44)
     const gable = new Shape()
     gable.moveTo(-0.7, 0)
     gable.lineTo(0.7, 0).lineTo(0, 0.4)
@@ -167,6 +185,8 @@ const BUILDINGS: Record<string, (g: Group, s: Skin) => void> = {
   classes(g, { wall, roof }) {
     add(g, block(1.5, 0.65, 0.7, 0.04), wall, 0, 0.325, 0)
     add(g, block(0.5, 1.1, 0.6, 0.04), wall, 0, 0.55, 0.1)
+    for (const x of [-0.58, -0.38, 0.38, 0.58]) add(g, block(0.11, 0.26, 0.03), roof, x, 0.36, 0.35)
+    add(g, block(0.2, 0.36, 0.03), roof, 0, 0.18, 0.4)
     add(g, new ConeGeometry(0.46, 0.42, 4), roof, 0, 1.31, 0.1).rotation.y = Math.PI / 4
   },
   // A gate.
@@ -187,7 +207,8 @@ export const campus: Builder<'campus'> = (scene, camera, { tables, still, narrow
   const wide = narrow ? 0.8 : 1 // phones get a tighter campus, so it shows larger
   const spot = (name: string): [number, number] => [SPOTS[name][0] * wide, SPOTS[name][1]]
   const lawn = new Mesh(new RoundedBoxGeometry(9 * wide, 0.2, 4.1, 4, 0.09), metal())
-  lawn.material.color.set('#2a2f39')
+  lawn.material.color.set(isLight() ? '#c4c9d2' : '#2a2f39')
+  if (isLight()) lawn.material.metalness = 0.1
   lawn.material.roughness = 0.6
   lawn.material.clearcoat = 0
   lawn.position.y = -0.1
@@ -216,6 +237,17 @@ export const campus: Builder<'campus'> = (scene, camera, { tables, still, narrow
     return { name, g, roof, text, level: 0 }
   })
 
+  // Trees round the edge.
+  const trees = new Group()
+  const leaf = clay('#5d6675', 0.7)
+  const bark = clay('#3a404c')
+  for (const [x, z, s] of [[-4.1, 1.5, 1], [-3.4, 1.65, 0.75], [4.1, 1.5, 1], [3.5, 1.7, 0.7], [4.15, -1.6, 0.7], [-4.2, -1.65, 0.75]]) {
+    add(trees, new CylinderGeometry(0.035 * s, 0.045 * s, 0.24 * s, 10), bark, x * wide, 0.12 * s, z)
+    add(trees, new IcosahedronGeometry(0.24 * s, 1), leaf, x * wide, 0.42 * s, z)
+  }
+  fuse(trees)
+  root.add(trees)
+
   // The paths are the foreign keys.
   const edges = tables.flatMap((t) => t.links.map((to) => {
     const [ax, az] = spot(t.name)
@@ -239,8 +271,8 @@ export const campus: Builder<'campus'> = (scene, camera, { tables, still, narrow
   let active = 'classes'
   let over: string | null = null
   let turn = 0
-  const grey = new Color('#b4bac5')
-  const white = new Color('#ffffff')
+  const grey = new Color(inks().faint)
+  const white = new Color(inks().strong)
   const slate = new Color('#6d7585')
   const orange = new Color(ACCENT)
   const linked = (n: string) => edges.some((e) => (e.from === active && e.to === n) || (e.to === active && e.from === n))
@@ -284,6 +316,8 @@ export const campus: Builder<'campus'> = (scene, camera, { tables, still, narrow
 }
 const v0 = new Vector3()
 
+const bulbTone = new Color('#ffb98f')
+
 /* Movie App: a small cinema whose curtains open on the app. */
 
 export const cinema: Builder<'cinema'> = (scene, camera, { image, still }, redraw) => {
@@ -308,6 +342,15 @@ export const cinema: Builder<'cinema'> = (scene, camera, { image, still }, redra
   screen.position.set(0, SH / 2 + 0.02, -1.85)
   root.add(screen)
   photo(image, (map) => { film.map = map; film.needsUpdate = true; redraw() })
+
+  // Bulbs round the frame, lit in a running pattern.
+  const spots: [number, number][] = []
+  for (let i = 0; i <= 18; i++) spots.push([-2.88 + i * 0.32, SH + 0.2])
+  for (let i = 1; i <= 8; i++) spots.push([-2.89, SH + 0.2 - i * 0.32], [2.89, SH + 0.2 - i * 0.32])
+  const bulbs = new InstancedMesh(new SphereGeometry(0.055, 14, 10), new MeshBasicMaterial({ toneMapped: false }), spots.length)
+  const place = new Object3D()
+  spots.forEach(([x, y], i) => { place.position.set(x, y, -1.27); place.updateMatrix(); bulbs.setMatrixAt(i, place.matrix); bulbs.setColorAt(i, bulbTone) })
+  root.add(bulbs)
 
   // Curtains: cloth with folds, gathered to the sides as they open.
   const velvet = new MeshPhysicalMaterial({ color: '#d9431c', roughness: 0.62, sheen: 1, sheenColor: new Color('#ff9a70'), side: DoubleSide })
@@ -362,6 +405,8 @@ export const cinema: Builder<'cinema'> = (scene, camera, { image, still }, redra
         c.scale.set(1 - e * 0.8, 1, 1 + e * 0.9)
         c.rotation.y = Math.sin(t * 0.9 + i * 2) * 0.012
       })
+      spots.forEach(([x, y], i) => bulbs.setColorAt(i, bulbTone.set('#ffb98f').multiplyScalar(0.35 + 0.65 * Math.max(0, Math.sin(Math.abs(x) * 2.2 + y * 2.2 - t * 3)))))
+      bulbs.instanceColor!.needsUpdate = true
       film.color.setScalar(film.map ? 0.12 + e * 0.88 : 0.05)
       lamp.intensity = e * 13
       warmth.intensity = 14 - e * 8
