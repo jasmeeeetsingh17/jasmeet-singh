@@ -7,7 +7,7 @@ export function Experience() {
   return (
     <section id="experience" className={styles.section}>
       <h2 className={styles.h2}>Experience</h2>
-      <ol className="relative mt-4 space-y-6 pl-8 sm:mt-5 sm:space-y-7 sm:pl-14">
+      <ol className="relative mt-7 space-y-12 pl-8 sm:mt-10 sm:space-y-16 sm:pl-14">
         <li aria-hidden="true" className="absolute inset-y-2 left-[7px] w-0.5 bg-line sm:left-[11px]"><span className="line-fill block size-full origin-top bg-accent" /></li>
         {experience.map((j) => (
           <li key={j.id} className="relative grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
@@ -17,7 +17,7 @@ export function Experience() {
               <h3 className="mt-2 text-3xl font-extrabold [font-stretch:115%] sm:text-4xl">{j.org}</h3>
               <p className="mt-2 text-lg text-soft">{j.role}</p>
             </div>
-            <Spots as="ul" className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <Spots as="ul" className="grid gap-4 sm:grid-cols-2 sm:gap-6">
               {j.points.map((x) => (
                 <li key={x} className="spot rise flex gap-4 rounded-2xl p-5 sm:rounded-3xl sm:p-6">
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-6 shrink-0 fill-none stroke-accent stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M5 12.5l4.5 4.5L19 7" /></svg>

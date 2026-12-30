@@ -9,10 +9,10 @@ export function Projects() {
   return (
     <section id="projects" className={styles.section}>
       <h2 className={styles.h2}>Projects</h2>
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
+      <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-7 lg:grid-cols-2">
         {projects.filter((p) => p.featured).map((p, i) => (
           // The first project takes the full width; the others share a row.
-          <article key={p.id} id={p.id} className={`rise overflow-hidden rounded-3xl border border-line bg-panel ${i ? '' : 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center'}`}>
+          <article key={p.id} id={p.id} className={`rise overflow-hidden rounded-3xl glass ${i ? '' : 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center'}`}>
             <Scene3D kind="screen" options={{ image: p.image!.src }}>
               {/* A plain img, because the 3D scene uses this same file and it should only download once. */}
               <img src={p.image!.src} alt={p.image!.alt} width={1360} height={850} loading="lazy" className="h-auto w-full" />
@@ -32,15 +32,13 @@ export function Projects() {
           </article>
         ))}
       </div>
-      <Spots as="ul" className="swipe -mx-5 mt-4 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      <Spots as="ul" className="swipe -mx-5 mt-5 flex gap-4 overflow-x-auto px-5 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {projects.filter((p) => !p.featured).map((p) => (
-          <li key={p.id} id={p.id} className="spot w-[82%] shrink-0 snap-center rounded-3xl sm:w-auto">
-            <Ext href={p.links.code!} className="group flex h-full flex-col p-6 sm:p-7">
-              <span className="flex items-start justify-between gap-4 text-xl font-bold group-hover:text-hot">{p.name}<Out /></span>
-              <span className="mt-3">{p.summary}</span>
-              <span className="mt-auto pt-5 text-[15px] text-soft">{p.skills.join(', ')}</span>
-              <span className="sr-only">View code</span>
-            </Ext>
+          <li key={p.id} id={p.id} className="spot flex w-[82%] shrink-0 snap-center flex-col rounded-3xl p-6 sm:w-auto sm:p-7">
+            <h3 className="text-xl">{p.name}</h3>
+            <p className="mt-3">{p.summary}</p>
+            <p className="mt-4 mb-4 text-[15px] text-soft">{p.skills.join(', ')}</p>
+            <div className="mt-auto flex gap-6">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href]) => <Ext key={k} href={href} className="flex min-h-11 items-center gap-1.5 font-semibold hover:text-hot">{labels[k]}<span className="sr-only"> for {p.name}</span><Out /></Ext>)}</div>
           </li>
         ))}
       </Spots>

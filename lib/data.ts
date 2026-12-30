@@ -55,12 +55,17 @@ export const projects: Project[] = [
     image: { src: '/shots/travelsphere.webp', alt: 'TravelSphere trip search page with filters and trips to Rajasthan, Kerala, Goa and Kashmir' },
   },
   {
-    id: 'movie-app', name: 'Movie App', featured: true,
-    summary: 'Search for a film or browse popular titles from The Movie Database.',
-    details: [['Debounced search', 'It waits until you stop typing, so it doesn’t call the API on every key press.']],
-    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'Vite', 'TMDB API'],
-    links: { live: 'https://movie-app-gules-six.vercel.app', code: `${gh}/Movie_APP` },
-    image: { src: '/shots/movie-app.webp', alt: 'Movie App home page with a search bar above a list of films' },
+    id: 'studymate', name: 'StudyMate', featured: true,
+    summary: 'A full-stack study planner. Plan tasks, focus on one at a time and see your progress.',
+    details: [
+      ['Quick add', 'Type “physics revise optics tomorrow urgent” and the subject, due date and priority are filled in.'],
+      ['Focus timer', 'Focus and break sessions are logged against a task, and the timer survives a page reload.'],
+      ['Calendar and progress', 'Every deadline by month, with streaks, finished tasks and time per subject.'],
+      ['Private accounts', 'Passwords are hashed with scrypt, logins are rate limited and each student sees only their own data.'],
+    ],
+    skills: ['React.js', 'Node.js', 'Express.js', 'SQLite', 'Tailwind CSS', 'Zod', 'Vitest'],
+    links: { live: 'https://study-mate-rho-indol.vercel.app', code: `${gh}/StudyMate` },
+    image: { src: '/shots/studymate.webp', alt: 'StudyMate Today page with tasks due today, a focus timer and the week ahead' },
   },
   {
     id: 'rest-api', name: 'REST API',
@@ -68,14 +73,15 @@ export const projects: Project[] = [
     skills: ['Next.js', 'MongoDB', 'JavaScript', 'REST APIs', 'Mongoose', 'bcrypt'], links: { code: `${gh}/REST_API` },
   },
   {
-    id: 'studymate', name: 'StudyMate',
-    summary: 'A task manager for students with priorities, due dates, search and completion stats.',
-    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'Firebase'], links: { code: `${gh}/StudyMate` },
-  },
-  {
     id: 'yelpcamp', name: 'YelpCamp',
     summary: 'A campground listing app with full create, edit and delete, plus server-side validation.',
     skills: ['Express.js', 'MongoDB', 'JavaScript', 'Bootstrap', 'EJS', 'Joi'], links: { code: `${gh}/YelpCamp` },
+  },
+  {
+    id: 'movie-app', name: 'Movie App',
+    summary: 'Search for a film or browse popular titles from The Movie Database.',
+    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'Vite', 'TMDB API'],
+    links: { live: 'https://movie-app-gules-six.vercel.app', code: `${gh}/Movie_APP` },
   },
 ]
 

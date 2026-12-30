@@ -9,7 +9,8 @@ export const styles = {
   onHotSolid: `${btn} bg-coal text-white hover:bg-white hover:text-coal focus-visible:outline-coal`,
   link: 'font-semibold underline underline-offset-4 hover:text-hot',
   h2: 'text-4xl sm:text-5xl',
-  section: 'wrap pt-8 sm:pt-10',
+  // The negative scroll margin keeps menu links from stopping too far above the heading.
+  section: 'glow wrap pt-20 -scroll-mt-8 sm:pt-28 sm:-scroll-mt-14',
 }
 
 // A link that opens in a new tab.

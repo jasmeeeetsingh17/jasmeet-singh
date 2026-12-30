@@ -1,11 +1,12 @@
 import { education, type Course } from '@/lib/data'
 import { Certificates } from './Certificates'
+import { Spots } from './Spots'
 import { styles } from './ui'
 
 // The CGPA as a ring, out of 10.
 function Score({ value }: { value: string }) {
   return (
-    <div className="relative grid size-24 shrink-0 place-items-center">
+    <div className="relative grid size-24 shrink-0 place-items-center transition-[scale,filter] duration-300 group-hover:scale-108 group-hover:drop-shadow-[0_0_14px_rgb(255_91_46/.5)]">
       <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 -rotate-90 fill-none stroke-[7]">
         <circle cx="50" cy="50" r="44" className="stroke-line" />
         <circle cx="50" cy="50" r="44" pathLength={10} strokeDasharray={`${value} 10`} className="ring-fill stroke-accent" />
@@ -29,19 +30,19 @@ export function Education() {
   return (
     <section id="education" className={styles.section}>
       <h2 className={styles.h2}>Education</h2>
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* What I'm studying now, in colour; what I've finished beside it. */}
         {now.map((e) => (
-          <article key={e.id} className="rise flex flex-col justify-between gap-10 rounded-[1.75rem] bg-accent p-6 text-coal sm:p-8">
-            <p className="flex w-fit items-center gap-2.5 rounded-full bg-coal px-5 py-2 font-semibold text-white"><span aria-hidden="true" className="size-2.5 rounded-full bg-accent" />{e.status!.join(' ')}</p>
+          <article key={e.id} className="sheen rise flex flex-col justify-between gap-10 rounded-[1.75rem] bg-accent p-6 text-coal sm:p-8">
+            <p className="flex w-fit items-center gap-2.5 rounded-full bg-coal px-5 py-2 font-semibold text-white"><span aria-hidden="true" className="beat size-2.5 rounded-full bg-accent" />{e.status!.join(' ')}</p>
             <Text e={e} big />
           </article>
         ))}
-        <ul className="grid gap-4 sm:gap-5">
+        <Spots as="ul" className="grid gap-5 sm:gap-7">
           {done.map((e) => (
-            <li key={e.id} className="rise flex items-center justify-between gap-5 rounded-[1.75rem] border border-line bg-panel p-6 sm:px-8 sm:py-5"><Text e={e} /><Score value={e.score!} /></li>
+            <li key={e.id} className="rise flex items-center justify-between gap-5 spot group rounded-[1.75rem] p-6 transition-[translate] duration-300 hover:-translate-y-1 sm:px-8 sm:py-5"><Text e={e} /><Score value={e.score!} /></li>
           ))}
-        </ul>
+        </Spots>
       </div>
       <Certificates />
     </section>
