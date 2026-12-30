@@ -24,10 +24,10 @@ Live site: https://jasmeet-portfolio-delta.vercel.app
 
 - [CampusFlow](https://campusflow-delta-kohl.vercel.app): classroom management for students, teachers and admins
 - [TravelSphere](https://travel-sphere-alpha.vercel.app): a travel site for India with an AI trip planner
-- [Movie App](https://movie-app-gules-six.vercel.app): search and browse films from The Movie Database
+- [StudyMate](https://study-mate-rho-indol.vercel.app): a full-stack study planner with a focus timer and calendar
 - [REST API](https://github.com/jasmeeeetsingh17/REST_API): user, blog and category endpoints with MongoDB
-- [StudyMate](https://github.com/jasmeeeetsingh17/StudyMate): a task manager for students
 - [YelpCamp](https://github.com/jasmeeeetsingh17/YelpCamp): a campground listing app
+- [Movie App](https://movie-app-gules-six.vercel.app): search and browse films from The Movie Database
 
 ## Run it on your computer
 

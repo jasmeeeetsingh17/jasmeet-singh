@@ -46,8 +46,8 @@ export function Header() {
   const here = (href: string) => (current === href ? 'location' : undefined)
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-20 max-lg:bg-page/85 max-lg:backdrop-blur-md">
-        <div className={`wrap pointer-events-auto flex h-14 items-center justify-between border border-transparent transition-all duration-500 max-lg:border-0 lg:h-16 lg:rounded-full ${moved ? 'lg:max-w-5xl lg:translate-y-2.5 lg:border-line lg:bg-page/75 lg:pr-2 lg:pl-4 lg:shadow-2xl lg:shadow-black/25 lg:backdrop-blur-xl' : ''}`}>
+      <header className="pointer-events-none sticky top-0 z-20 max-lg:bg-page/65 max-lg:backdrop-blur-xl max-lg:backdrop-saturate-150">
+        <div className={`wrap pointer-events-auto flex h-14 items-center justify-between border border-transparent transition-all duration-500 max-lg:border-0 lg:h-16 lg:rounded-full ${moved ? 'lg:max-w-5xl lg:translate-y-2.5 lg:border-(--edge) lg:bg-page/70 lg:pr-2 lg:pl-4 lg:shadow-2xl lg:shadow-black/25 lg:backdrop-blur-xl lg:backdrop-saturate-150' : ''}`}>
           <a href="#top" className="flex min-h-11 items-center gap-2.5 text-lg font-bold whitespace-nowrap max-[21rem]:gap-2 max-[21rem]:text-[15px]"><Logo />Jasmeet Singh</a>
           <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
             {nav.map(({ label, href }) => <a key={href} href={href} aria-current={here(href)} className="flex min-h-11 items-center border-y-2 border-transparent font-medium transition-colors hover:text-hot aria-[current]:border-b-hot">{label}</a>)}
@@ -59,7 +59,7 @@ export function Header() {
         </div>
       </header>
       {/* On phones the sections sit in a tab bar, within reach of a thumb. */}
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-page/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-(--edge) bg-page/70 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 lg:hidden">
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {nav.map(({ label, href, icon }) => (
             <li key={href}>

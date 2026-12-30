@@ -27,7 +27,7 @@ export function Hero() {
         <p className="mt-4 max-w-sm text-xl leading-snug max-[21rem]:mt-3 max-[21rem]:text-base sm:mt-6 short:mt-3 short:text-lg lg:max-w-md">Backend and full-stack developer in Delhi. I build APIs, databases and the apps on top of them.</p>
         <div className="pointer-events-auto mt-5 flex w-fit flex-wrap gap-2 max-[21rem]:flex-nowrap max-[21rem]:text-[15px] sm:mt-8 sm:gap-3 short:mt-3">
           <a href="#projects" className={`${styles.primary} max-sm:px-5`}>See projects</a>
-          <a href="#contact" className={`${styles.outline} max-sm:px-5`}>Contact me</a>
+          <a href="#contact" className={`${styles.outline} bg-page/30 backdrop-blur-md max-sm:px-5`}>Contact me</a>
         </div>
       </div>
     </section>

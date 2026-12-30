@@ -7,7 +7,7 @@ const pages = ['Projects', 'Experience', 'Skills', 'Education', 'Contact']
 
 export function Footer() {
   return (
-    <footer className="wrap pt-10 pb-[calc(1.5rem+var(--tabs)+env(safe-area-inset-bottom))] sm:pt-14">
+    <footer className="wrap pt-14 pb-[calc(1.5rem+var(--tabs)+env(safe-area-inset-bottom))] sm:pt-20">
       <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-[2fr_1fr_1fr]">
         <div className="max-sm:col-span-2">
           <p className="text-2xl font-extrabold [font-stretch:115%]">{me.name}</p>
@@ -25,7 +25,7 @@ export function Footer() {
           <a href={resume} download className={link}><Icon name="Resume" />Resume</a>
         </div>
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4 text-soft">
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4 text-soft">
         <p>© {new Date().getFullYear()} {me.name}</p>
         <a href="#top" className="flex min-h-11 items-center font-semibold hover:text-ink">Back to top</a>
       </div>
