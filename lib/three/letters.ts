@@ -1,4 +1,4 @@
-// The hero's 3D model: my initials, solid, with an orange back. They lean toward the pointer and turn when dragged.
+// The hero's 3D model: my initials, solid, with a thin coloured back. They lean slightly toward the pointer or a drag, and always face the reader.
 import {
   ACESFilmicToneMapping, type BufferGeometry, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial,
   PCFShadowMap, PerspectiveCamera, Scene, Shape, Vector2, WebGLRenderer,
@@ -87,30 +87,25 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
   const pointer = new Vector2()
   const ease = { x: 0, y: 0 }
   let turn = 0
-  let speed = 0 // keeps turning a little after you let go
-  let drag: { x: number; turn: number; last: number } | null = null
-  let scroll = 0
+  let drag: { x: number; turn: number } | null = null
   let time = 0
   let last = 0
   let frame = 0
   let visible = true
   let warm = false // the graphics card has the materials ready
   let gone = false
-  let view = { w: 1, h: 1 }
 
   function step(dt: number) {
     const k = still ? 1 : 1 - Math.exp(-dt * 5)
     ease.x += (pointer.x - ease.x) * k
     ease.y += (pointer.y - ease.y) * k
     if (!drag && !still) {
-      turn += speed * dt
-      speed *= Math.exp(-dt * 2.2)
-      turn += (0 - turn) * (1 - Math.exp(-dt * 0.8))
+      turn += (0 - turn) * (1 - Math.exp(-dt * 3))
     }
-    spin.rotation.set(0.1 + ease.y * 0.16 + scroll * 0.35, -0.45 + ease.x * 0.32 + turn + Math.sin(time * 0.4) * 0.1 + scroll * 0.7, 0)
+    spin.rotation.set(0.08 + ease.y * 0.05, -0.38 + ease.x * 0.1 + turn + Math.sin(time * 0.4) * 0.03, 0)
     // They swing into place once.
     const t = still ? 1 : out(Math.min(1, time / 1.3))
-    spin.rotation.y -= (1 - t) * 1.4
+    spin.rotation.y -= (1 - t) * 0.5
     spin.scale.setScalar(0.7 + 0.3 * t)
   }
 
@@ -134,7 +129,6 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
     if (!w || !h) return
-    view = { w, h }
     // Very large sharp screens get slightly fewer pixels, to stay smooth.
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 700 ? 1.75 : 2, Math.max(1, Math.sqrt(4.5e6 / (w * h)))))
     renderer.setSize(w, h, false)
@@ -164,15 +158,12 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
     pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1)
     const on = over(e)
     if (drag) {
-      turn = Math.max(-3.4, Math.min(3.4, drag.turn + (e.clientX - drag.x) * 0.008))
-      speed = Math.max(-5, Math.min(5, (e.clientX - drag.last) * 0.3))
-      drag.last = e.clientX
+      turn = Math.max(-0.25, Math.min(0.25, drag.turn + (e.clientX - drag.x) * 0.002))
     } else canvas.style.cursor = on ? 'grab' : ''
     if (still) { step(0); draw() }
   }
-  const onDown = (e: PointerEvent) => { drag = { x: e.clientX, turn, last: e.clientX }; speed = 0; onMove(e) }
+  const onDown = (e: PointerEvent) => { drag = { x: e.clientX, turn }; onMove(e) }
   const onUp = () => { drag = null }
-  const onScroll = () => { scroll = Math.min(1, Math.max(0, window.scrollY / Math.max(1, view.h))) }
   const onLost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(frame) }
 
   const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run() })
@@ -183,7 +174,6 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
   canvas.addEventListener('pointerdown', onDown)
   window.addEventListener('pointerup', onUp)
   window.addEventListener('pointercancel', onUp)
-  if (!still) { window.addEventListener('scroll', onScroll, { passive: true }); onScroll() }
   document.addEventListener('visibilitychange', run)
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', run)
@@ -204,7 +194,6 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
     canvas.removeEventListener('pointerdown', onDown)
     window.removeEventListener('pointerup', onUp)
     window.removeEventListener('pointercancel', onUp)
-    window.removeEventListener('scroll', onScroll)
     document.removeEventListener('visibilitychange', run)
     canvas.removeEventListener('webglcontextlost', onLost)
     canvas.removeEventListener('webglcontextrestored', run)

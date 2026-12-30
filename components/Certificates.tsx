@@ -7,10 +7,10 @@ import { Scene3D } from './Scene3D'
 export function Certificates() {
   const [active, setActive] = useState(certificates[0].id)
   return (
-    <div id="certifications" className="mt-16 sm:mt-24">
-      <h3 className="text-3xl sm:text-4xl">Certifications</h3>
-      <div className="mt-6 grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
-        <Scene3D kind="certificates" value={active} options={{ items: certificates }} onPick={setActive} className="h-72 sm:h-[26rem]" />
+    <div id="certifications" className="mt-6 sm:mt-8">
+      <h3 className="text-2xl sm:text-3xl">Certifications</h3>
+      <div className="mt-3 grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+        <Scene3D kind="certificates" value={active} options={{ items: certificates }} onPick={setActive} className="h-64 sm:h-80" />
         <div>
           <ul className="border-t border-line">
             {certificates.map((c) => (
@@ -25,7 +25,7 @@ export function Certificates() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-soft">Drag a certificate to turn it, or <span className="touch:hidden">click</span><span className="hidden touch:inline">tap</span> it to flip it.</p>
+          <p className="mt-4 text-soft"><span className="touch:hidden">Click</span><span className="hidden touch:inline">Tap</span> the front certificate to flip it.</p>
         </div>
       </div>
     </div>

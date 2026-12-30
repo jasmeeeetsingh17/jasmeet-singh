@@ -1,59 +1,44 @@
-import { projects, type LinkKind, type Shot } from '@/lib/data'
-import { Details } from './Details'
+import { projects, type LinkKind } from '@/lib/data'
 import { Scene3D } from './Scene3D'
-import { Schema } from './Schema'
 import { Spots } from './Spots'
-import { Chips, Ext, Out, Heading, styles } from './ui'
+import { Ext, Out, styles } from './ui'
 
-const labels: Record<LinkKind, string> = { live: 'Open live site', code: 'View code', frontend: 'Frontend code', backend: 'Backend code' }
-
-// Each project's own 3D scene. The screenshot shows until it is ready, or if 3D isn't available.
-const scenes: Record<string, 'planet' | 'book' | 'cinema'> = { travelsphere: 'planet', campusflow: 'book', 'movie-app': 'cinema' }
-
-function Picture({ id, image }: { id: string; image: Shot }) {
-  return (
-    <Scene3D kind={scenes[id]} options={{ image: image.src }} className={id === 'campusflow' ? 'max-sm:aspect-[5/4]' : '[mask-image:linear-gradient(#000_84%,transparent)]'}>
-      {/* A plain img, because the 3D scene uses this same file and it should only download once. */}
-      <img src={image.src} alt={image.alt} width={1360} height={850} loading="lazy" className="h-auto w-full rounded-2xl border border-line" />
-    </Scene3D>
-  )
-}
+const labels: Record<LinkKind, string> = { live: 'Live site', code: 'Code', frontend: 'Frontend', backend: 'Backend' }
 
 export function Projects() {
   return (
     <section id="projects" className={styles.section}>
-      <Heading api="/api/projects">Projects</Heading>
-      <div className="mt-8 space-y-5 sm:mt-12 sm:space-y-8">
+      <h2 className={styles.h2}>Projects</h2>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
         {projects.filter((p) => p.featured).map((p, i) => (
-          <article key={p.id} id={p.id} className="rise rounded-[1.75rem] border border-line bg-panel p-5 sm:rounded-[2.5rem] sm:p-8 lg:p-12">
-            {/* The picture changes sides from one project to the next. */}
-            <div className={`grid grid-cols-1 items-center gap-6 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'}`}>
-              <div className={i % 2 ? 'lg:order-2' : ''}>
-                <h3 className="text-4xl font-extrabold [font-stretch:115%] sm:text-5xl">{p.name}</h3>
-                <p className="mt-4 text-lg leading-snug sm:text-xl">{p.summary}</p>
-                <Chips items={p.skills} className="mt-5" />
-                <div className="mt-6 flex flex-wrap gap-3">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} grow gap-2 whitespace-nowrap max-sm:px-4 sm:grow-0`}>{labels[k]}<Out /></Ext>)}</div>
-              </div>
-              {p.image && <div className="max-lg:order-first"><Picture id={p.id} image={p.image} /></div>}
+          // The first project takes the full width; the others share a row.
+          <article key={p.id} id={p.id} className={`rise overflow-hidden rounded-3xl border border-line bg-panel ${i ? '' : 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center'}`}>
+            <Scene3D kind="screen" options={{ image: p.image!.src }}>
+              {/* A plain img, because the 3D scene uses this same file and it should only download once. */}
+              <img src={p.image!.src} alt={p.image!.alt} width={1360} height={850} loading="lazy" className="h-auto w-full" />
+            </Scene3D>
+            <div className={`p-5 sm:p-8 ${i ? 'pt-2 sm:pt-2' : 'max-lg:pt-2 lg:py-10 lg:pr-10 lg:pl-4'}`}>
+              <h3 className="text-3xl font-extrabold sm:text-4xl">{p.name}</h3>
+              <p className="mt-3 text-lg leading-normal">{p.summary}</p>
+              <p className="mt-4 text-soft">{p.skills.join(', ')}</p>
+              <div className="mt-6 flex flex-wrap gap-3">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} gap-1.5 px-5`}>{labels[k]}<Out /></Ext>)}</div>
+              {p.details && (
+                <details className="group mt-7 border-t border-line">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">Features<span aria-hidden="true" className="text-2xl leading-none text-hot transition-transform group-open:rotate-45">+</span></summary>
+                  <dl className="space-y-4 pb-3">{p.details.map(([title, text]) => <div key={title}><dt className="font-semibold">{title}</dt><dd className="text-soft">{text}</dd></div>)}</dl>
+                </details>
+              )}
             </div>
-            {p.details && <Details items={p.details} />}
-            {p.id === 'campusflow' && (
-              <div className="mt-8 sm:mt-10">
-                <p className="mb-4 text-soft">Each building is one of the project’s real database tables. Pick one to see its columns and links.</p>
-                <Schema />
-              </div>
-            )}
           </article>
         ))}
       </div>
-      <h3 className="mt-14 text-3xl sm:mt-20">Smaller projects</h3>
-      <Spots as="ul" className="swipe -mx-5 mt-6 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      <Spots as="ul" className="swipe -mx-5 mt-4 flex gap-3 overflow-x-auto px-5 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {projects.filter((p) => !p.featured).map((p) => (
           <li key={p.id} id={p.id} className="spot w-[82%] shrink-0 snap-center rounded-3xl sm:w-auto">
-            <Ext href={p.links.code!} className="group flex h-full flex-col p-6 sm:p-8">
-              <span className="flex items-start justify-between gap-4 text-2xl font-bold group-hover:text-hot">{p.name}<Out /></span>
-              <span className="mt-3 mb-6 text-soft">{p.summary}</span>
-              <Chips items={p.skills} className="mt-auto" />
+            <Ext href={p.links.code!} className="group flex h-full flex-col p-6 sm:p-7">
+              <span className="flex items-start justify-between gap-4 text-xl font-bold group-hover:text-hot">{p.name}<Out /></span>
+              <span className="mt-3">{p.summary}</span>
+              <span className="mt-auto pt-5 text-[15px] text-soft">{p.skills.join(', ')}</span>
               <span className="sr-only">View code</span>
             </Ext>
           </li>

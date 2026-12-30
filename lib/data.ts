@@ -14,7 +14,7 @@ export type Project = {
 export type Job = { id: string; role: string; org: string; dates: string; points: string[] }
 export type Course = { id: string; name: string; place: string; dates: string; score?: string; status?: [string, string] }
 export type Certificate = { id: string; name: string; issuer: string; skills: string[]; mark: string }
-export type Table = { name: string; columns: string[]; links: string[]; note: string }
+
 
 const gh = 'https://github.com/jasmeeeetsingh17'
 
@@ -39,7 +39,7 @@ export const projects: Project[] = [
     ],
     skills: ['React.js', 'Express.js', 'PostgreSQL', 'TypeScript', 'Tailwind CSS', 'REST APIs', 'Refine', 'Drizzle ORM', 'Better Auth'],
     links: { live: 'https://campusflow-delta-kohl.vercel.app', frontend: `${gh}/CampusFlow-FrontEnd-Final`, backend: `${gh}/CampusFlow-BackEnd-Final` },
-    image: { src: '/shots/campusflow.webp', alt: 'CampusFlow dashboard with sample totals for users, teachers, subjects, departments and classes' },
+    image: { src: '/shots/campusflow.webp', alt: 'CampusFlow sign-in page with the line Your campus, organized' },
   },
   {
     id: 'travelsphere', name: 'TravelSphere', featured: true,
@@ -100,8 +100,8 @@ export const experience: Job[] = [
 
 export const skills: Record<string, string[]> = {
   backend: ['Node.js', 'Express.js', 'Next.js', 'PHP', 'REST APIs'],
-  databases: ['PostgreSQL', 'MySQL', 'MongoDB'],
   frontend: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Tailwind CSS', 'Bootstrap'],
+  databases: ['PostgreSQL', 'MySQL', 'MongoDB'],
   languages: ['C', 'C++', 'Java', 'Python'],
   tools: ['Git', 'GitHub', 'Postman', 'Arcjet'],
 }
@@ -121,15 +121,3 @@ export const certificates: Certificate[] = [
   { id: 'nptel', name: 'The Joy of Computing using Python', issuer: 'NPTEL', skills: ['Python'], mark: '>>>' },
 ]
 
-// Taken from CampusFlow's Drizzle schema (src/db/schema).
-export const tables: Table[] = [
-  { name: 'departments', columns: ['id', 'code', 'name', 'description'], links: [], note: 'The top of the tree. A department that still has subjects cannot be deleted.' },
-  { name: 'subjects', columns: ['id', 'department_id', 'name', 'code', 'description'], links: ['departments'], note: 'Each subject belongs to one department and has its own unique code.' },
-  { name: 'classes', columns: ['id', 'subject_id', 'teacher_id', 'invite_code', 'name', 'capacity', 'status', 'schedules'], links: ['subjects', 'user'], note: 'A teacher runs a class for one subject. Every class gets a unique invite code.' },
-  { name: 'enrollments', columns: ['id', 'student_id', 'class_id'], links: ['user', 'classes'], note: 'Joins students to classes. Rows are removed when the class or student goes.' },
-  { name: 'user', columns: ['id', 'name', 'email', 'image', 'role'], links: [], note: 'One table for everyone. The role is student, teacher or admin.' },
-]
-
-export const allSkills = Object.values(skills).flat()
-// Skills that at least one project uses.
-export const usedSkills = allSkills.filter((s) => projects.some((p) => p.skills.includes(s)))

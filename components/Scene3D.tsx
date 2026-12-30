@@ -9,7 +9,6 @@ type Props<K extends SceneKind> = {
   options: SceneOptions[K]
   value?: string
   onPick?: (id: string) => void
-  onHover?: (index: number | null) => void
   className?: string
   children?: ReactNode
 }
@@ -35,7 +34,6 @@ export function Scene3D<K extends SceneKind>(props: Props<K>) {
       import('@/lib/three/scenes').then(({ mountScene }) => mountScene(el, kind, {
         ...latest.current.options,
         onPick: (id) => latest.current.onPick?.(id),
-        onHover: (index) => latest.current.onHover?.(index),
         still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       })).then((s) => {
         if (gone) { s.destroy(); return }
