@@ -21,39 +21,46 @@ function Waiting() {
   return <p className="mt-4 text-soft">Loading…</p>
 }
 
+// Each language's share of the bar, strongest first.
+const shades = ['bg-accent', 'bg-accent/70', 'bg-accent/45', 'bg-soft/60', 'bg-soft/30']
+const panel = 'rounded-[1.75rem] border border-line bg-panel p-6 sm:rounded-[2.5rem] sm:p-10'
+
 export function Repos({ fromServer }: { fromServer: LiveData['repos'] | null }) {
   const repos = useLive('repos', fromServer)
-  const most = repos?.languages[0]?.[1] ?? 1
   return (
-    <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 sm:gap-12 md:grid-cols-2">
-      <div>
+    <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-5 lg:grid-cols-2">
+      <div className={panel}>
         <h3 className="text-2xl">Latest pushes</h3>
         {repos === undefined && <Waiting />}
         {repos === null && <Down />}
         {repos && (
-          <ul className="mt-4 border-t border-line">
+          <ul className="mt-3 divide-y divide-line">
             {repos.latest.map((r) => (
-              <li key={r.name} className="flex items-center justify-between gap-x-3 border-b border-line py-2 text-[15px] sm:text-base">
-                <Ext href={r.url} className="flex min-h-11 items-center font-semibold break-all underline underline-offset-4 hover:text-hot">{r.name}</Ext>
-                <Ago iso={r.pushed} />
+              <li key={r.name}>
+                <Ext href={r.url} className="group flex min-h-14 items-center justify-between gap-4">
+                  <span className="font-semibold break-all group-hover:text-hot">{r.name}</span>
+                  <Ago iso={r.pushed} />
+                </Ext>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div>
+      <div className={panel}>
         <h3 className="text-2xl">Main languages</h3>
         {repos === undefined && <Waiting />}
         {repos === null && <Down />}
         {repos && (
-          <ul className="mt-5 space-y-4">
-            {repos.languages.map(([name, n]) => (
-              <li key={name}>
-                <p className="flex justify-between gap-4"><span className="font-semibold">{name}</span><span className="text-soft">{n} {n === 1 ? 'repo' : 'repos'}</span></p>
-                <div className="mt-1.5 h-2.5 rounded-full bg-panel"><div className="h-full rounded-full bg-hot" style={{ width: `${(n / most) * 100}%` }} /></div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <div aria-hidden="true" className="mt-6 flex h-5 gap-1">
+              {repos.languages.map(([name, n], i) => <span key={name} className={`rounded-md ${shades[i]}`} style={{ flex: n }} />)}
+            </div>
+            <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {repos.languages.map(([name, n], i) => (
+                <li key={name} className="flex items-center gap-3"><span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${shades[i]}`} /><span className="grow font-semibold">{name}</span><span className="text-soft">{n} {n === 1 ? 'repo' : 'repos'}</span></li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
     </div>

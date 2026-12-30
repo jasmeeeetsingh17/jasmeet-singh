@@ -6,6 +6,11 @@ import {
 
 export const ACCENT = '#ff5b2e'
 
+// The page's mode. Scenes are made again when it changes, so they only read it once.
+export const isLight = () => document.documentElement.dataset.theme === 'light'
+// Words and lines drawn straight onto the page.
+export const inks = () => (isLight() ? { strong: '#14161a', faint: '#5d6472' } : { strong: '#ffffff', faint: '#b4bac5' })
+
 // A dark photo studio: one big soft light above, an orange strip on one side and a cool strip on the other.
 // Metals reflect it, which is what gives them their edges.
 export function studio(renderer: WebGLRenderer): Texture {

@@ -16,7 +16,7 @@ export function Certificates() {
             {certificates.map((c) => (
               <li key={c.id}>
                 <button type="button" aria-pressed={c.id === active} onClick={() => setActive(c.id)} className="group flex w-full items-center gap-4 border-b border-line py-5 text-left">
-                  <span aria-hidden="true" className={`h-12 w-1 shrink-0 rounded-full transition-colors ${c.id === active ? 'bg-hot' : 'bg-line group-hover:bg-soft'}`} />
+                  <span aria-hidden="true" className={`h-12 w-1 shrink-0 rounded-full transition-colors ${c.id === active ? 'bg-accent' : 'bg-line group-hover:bg-soft'}`} />
                   <span>
                     <span className={`block text-xl leading-snug font-bold transition-colors ${c.id === active ? '' : 'text-soft group-hover:text-ink'}`}>{c.name}</span>
                     <span className="mt-1 block text-soft">{c.issuer}. Skills: {c.skills.join(', ')}</span>

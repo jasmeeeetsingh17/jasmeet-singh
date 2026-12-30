@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { resume } from '@/lib/data'
+import { ThemeSwitch } from './Theme'
 import { styles } from './ui'
 
 // `icon` is the drawing used in the phone tab bar.
@@ -26,19 +27,34 @@ function useCurrent() {
   return current
 }
 
+// True once the page has moved, when the bar shrinks into a floating pill on wide screens.
+function useMoved() {
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    const read = () => setMoved(window.scrollY > 60)
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    return () => window.removeEventListener('scroll', read)
+  }, [])
+  return moved
+}
+
 export function Header() {
   const current = useCurrent()
+  const moved = useMoved()
   const here = (href: string) => (current === href ? 'location' : undefined)
   return (
     <>
-      <header className="sticky top-0 z-20 bg-page/85 backdrop-blur-md">
-        <div className="wrap flex h-14 items-center justify-between lg:h-16">
+      <header className="pointer-events-none sticky top-0 z-20 max-lg:bg-page/85 max-lg:backdrop-blur-md">
+        <div className={`wrap pointer-events-auto flex h-14 items-center justify-between border border-transparent transition-all duration-500 max-lg:border-0 lg:h-16 lg:rounded-full ${moved ? 'lg:max-w-5xl lg:translate-y-2.5 lg:border-line lg:bg-page/75 lg:pr-2 lg:pl-7 lg:shadow-2xl lg:shadow-black/25 lg:backdrop-blur-xl' : ''}`}>
           <a href="#top" className="flex min-h-11 items-center text-lg font-bold">Jasmeet Singh</a>
           <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
             {nav.map(({ label, href }) => <a key={href} href={href} aria-current={here(href)} className="flex min-h-11 items-center border-y-2 border-transparent font-medium transition-colors hover:text-hot aria-[current]:border-b-hot">{label}</a>)}
-            <a href={resume} download className={styles.outline}>Resume</a>
+            <ThemeSwitch />
+            <a href={resume} download className={`${styles.outline} -ml-4`}>Resume</a>
           </nav>
-          <a href={resume} download className="flex min-h-11 items-center rounded-full border border-soft/60 px-5 font-semibold active:bg-ink active:text-page lg:hidden">Resume</a>
+          <div className="flex items-center gap-1 lg:hidden"><ThemeSwitch />
+          <a href={resume} download className="flex min-h-11 items-center rounded-full border border-soft/60 px-5 font-semibold active:bg-ink active:text-page">Resume</a></div>
         </div>
       </header>
       {/* On phones the sections sit in a tab bar, within reach of a thumb. */}

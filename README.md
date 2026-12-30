@@ -6,6 +6,8 @@ Live site: https://jasmeet-portfolio-delta.vercel.app
 
 Built with Next.js, TypeScript, Tailwind CSS and Three.js.
 
+The content is also served as JSON. Start at https://jasmeet-portfolio-delta.vercel.app/api
+
 ## Run it
 
 ```bash

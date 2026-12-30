@@ -50,6 +50,7 @@ export const book: Builder<'book'> = (scene, camera, { image, still, narrow }, r
     // Lines of writing at the front of each page.
     for (const [i, long] of [1.9, 1.9, 1.2].entries()) add(base, block(long, 0.012, 0.055, 0.005), ink, side * W / 2 - (1.9 - long) / 2, -0.008, 0.88 + i * 0.19)
   }
+  add(base, block(0.16, 0.02, 0.75, 0.008), warm, 0.5, -0.03, D / 2 + 0.2).rotation.x = 0.5
   fuse(base)
   root.add(base)
 

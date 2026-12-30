@@ -28,7 +28,7 @@ export function Schema() {
             const related = t.links.includes(name) || usedBy.includes(name)
             return (
               <button key={name} type="button" aria-pressed={name === active} onClick={() => setActive(name)}
-                className={`flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-md border px-4 text-left text-[15px] transition-colors ${name === active ? 'border-hot bg-hot text-page' : related ? 'border-hot hover:bg-panel' : 'border-line hover:bg-panel'}`}>
+                className={`flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-md border px-4 text-left text-[15px] transition-colors ${name === active ? 'border-accent bg-accent text-coal' : related ? 'border-hot hover:bg-panel' : 'border-line hover:bg-panel'}`}>
                 {name}
                 {related && <span className="text-[13px]">linked</span>}
               </button>
