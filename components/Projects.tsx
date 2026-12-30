@@ -1,7 +1,7 @@
 import { projects, type LinkKind } from '@/lib/data'
 import { Scene3D } from './Scene3D'
 import { Spots } from './Spots'
-import { Ext, Out, styles } from './ui'
+import { Ext, Out, styles, Tags } from './ui'
 
 const labels: Record<LinkKind, string> = { live: 'Live site', code: 'Code', frontend: 'Frontend', backend: 'Backend' }
 
@@ -12,7 +12,7 @@ export function Projects() {
       <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-7 lg:grid-cols-2">
         {projects.filter((p) => p.featured).map((p, i) => (
           // The first project takes the full width; the others share a row.
-          <article key={p.id} id={p.id} className={`rise overflow-hidden rounded-3xl glass ${i ? '' : 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center'}`}>
+          <article key={p.id} id={p.id} className={`rise lift overflow-hidden rounded-3xl glass ${i ? '' : 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center'}`}>
             <Scene3D kind="screen" options={{ image: p.image!.src }}>
               {/* A plain img, because the 3D scene uses this same file and it should only download once. */}
               <img src={p.image!.src} alt={p.image!.alt} width={1360} height={850} loading="lazy" className="h-auto w-full" />
@@ -20,7 +20,7 @@ export function Projects() {
             <div className={`p-5 sm:p-8 ${i ? 'pt-2 sm:pt-2' : 'max-lg:pt-2 lg:py-10 lg:pr-10 lg:pl-4'}`}>
               <h3 className="text-3xl font-extrabold sm:text-4xl">{p.name}</h3>
               <p className="mt-3 text-lg leading-normal">{p.summary}</p>
-              <p className="mt-4 text-soft">{p.skills.join(', ')}</p>
+              <Tags list={p.skills} className="mt-5" />
               <div className="mt-6 flex flex-wrap gap-3">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href], n) => <Ext key={k} href={href} className={`${n ? styles.outline : styles.primary} gap-1.5 px-5`}>{labels[k]}<Out /></Ext>)}</div>
               {p.details && (
                 <details className="group mt-7 border-t border-line">
@@ -34,10 +34,10 @@ export function Projects() {
       </div>
       <Spots as="ul" className="swipe -mx-5 mt-5 flex gap-4 overflow-x-auto px-5 sm:mx-0 sm:mt-7 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {projects.filter((p) => !p.featured).map((p) => (
-          <li key={p.id} id={p.id} className="spot flex w-[82%] shrink-0 snap-center flex-col rounded-3xl p-6 sm:w-auto sm:p-7">
+          <li key={p.id} id={p.id} className="spot lift flex w-[82%] shrink-0 snap-center flex-col rounded-3xl p-6 sm:w-auto sm:p-7">
             <h3 className="text-xl">{p.name}</h3>
             <p className="mt-3">{p.summary}</p>
-            <p className="mt-4 mb-4 text-[15px] text-soft">{p.skills.join(', ')}</p>
+            <Tags list={p.skills} className="mt-5 mb-4" />
             <div className="mt-auto flex gap-6">{(Object.entries(p.links) as [LinkKind, string][]).map(([k, href]) => <Ext key={k} href={href} className="flex min-h-11 items-center gap-1.5 font-semibold hover:text-hot">{labels[k]}<span className="sr-only"> for {p.name}</span><Out /></Ext>)}</div>
           </li>
         ))}

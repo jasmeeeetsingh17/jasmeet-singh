@@ -34,7 +34,7 @@ export function Contact() {
       <Scene3D kind="wave" options={{}} className="h-32 sm:h-48" />
       <div className="bg-accent"><div className="wrap grid grid-cols-1 gap-8 pt-6 pb-12 sm:gap-14 sm:pb-16 lg:grid-cols-2">
         <div>
-          <h2 className="text-5xl sm:text-6xl">Let’s build something</h2>
+          <h2 className="slide text-5xl sm:text-6xl">Let’s build something</h2>
           <p className="mt-6 text-xl font-medium">I’m looking for backend and full-stack roles.</p>
           <a href={`mailto:${me.email}`} className="mt-4 inline-flex min-h-11 items-center text-lg font-bold break-all hover:underline focus-visible:outline-coal sm:mt-6 sm:text-2xl">{me.email}</a>
           <div className="mt-4 flex flex-wrap gap-2 sm:gap-3">
