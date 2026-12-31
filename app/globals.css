@@ -109,6 +109,13 @@
 .big-name { font-size: min(9.9vw - 2.7px, 8.4rem); line-height: 1.25; font-stretch: 125%; }
 .big-name .letter { display: block; color: transparent; background: linear-gradient(var(--color-soft), transparent 105%); -webkit-background-clip: text; background-clip: text; opacity: .55; }
 
+/* My name in the header: on hover each letter rolls up and an orange copy takes its place, one after another. */
+.roll { display: inline-flex; overflow: clip; line-height: 1.5; }
+.roll > span { position: relative; white-space: pre; transition: translate .4s cubic-bezier(.3, 1.2, .5, 1) calc(var(--i) * 22ms); }
+.roll > span::after { content: attr(data-letter); position: absolute; top: 100%; left: 0; color: var(--color-hot); }
+.name:focus-visible .roll > span { translate: 0 -100%; }
+@media (hover: hover) { .name:hover .roll > span { translate: 0 -100%; } }
+
 /* A line that draws itself under a link. */
 .underlined { background: linear-gradient(var(--color-hot), var(--color-hot)) 0 calc(100% - .5rem) / 0 2px no-repeat; transition: background-size .3s, color .3s; }
 .underlined:hover { background-size: 100% 2px; }
