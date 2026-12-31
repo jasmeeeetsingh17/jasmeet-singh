@@ -59,16 +59,16 @@ export const projects: Project[] = [
   },
   {
     id: 'studymate', name: 'StudyMate', featured: true,
-    summary: 'A full-stack study planner. Plan tasks, focus on one at a time and see your progress.',
+    summary: 'A study planner that puts classes, coursework and exams on one calendar and helps fit the work into the week.',
     details: [
-      ['Quick add', 'Type “physics revise optics tomorrow urgent” and the subject, due date and priority are filled in.'],
-      ['Focus timer', 'Focus and break sessions are logged against a task, and the timer survives a page reload.'],
-      ['Calendar and progress', 'Every deadline by month, with streaks, finished tasks and time per subject.'],
-      ['Private accounts', 'Passwords are hashed with scrypt, logins are rate limited and each student sees only their own data.'],
+      ['Week planner', 'Drag a task into a free gap between classes, move it, or pull its edge to change the length.'],
+      ['Quick add', 'Type “physics lab report friday 90m” and the course, due date and length are filled in.'],
+      ['Focus and insights', 'A full-screen timer logs study time against a task, with totals by course, day or week.'],
+      ['Accounts and demo', 'Passwords are hashed with scrypt and logins are rate limited. One click opens a sample account.'],
     ],
-    skills: ['React.js', 'Node.js', 'Express.js', 'SQLite', 'Tailwind CSS', 'Zod', 'Vitest'],
+    skills: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Drizzle ORM', 'SQLite', 'TanStack Query', 'Zod', 'Vitest'],
     links: { live: 'https://study-mate-rho-indol.vercel.app', code: `${gh}/StudyMate` },
-    image: { src: '/shots/studymate.webp', alt: 'StudyMate Today page with tasks due today, a focus timer and the week ahead' },
+    image: { src: '/shots/studymate.webp', alt: 'StudyMate week view with classes and planned tasks on a calendar, beside a list of tasks to schedule' },
   },
   {
     id: 'rest-api', name: 'REST API',
