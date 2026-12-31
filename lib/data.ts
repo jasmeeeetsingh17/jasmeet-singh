@@ -18,6 +18,9 @@ export type Certificate = { id: string; name: string; issuer: string; skills: st
 
 const gh = 'https://github.com/jasmeeeetsingh17'
 
+// The site's own address, used for sharing and search.
+export const site = 'https://jasmeet-portfolio-delta.vercel.app'
+
 export const me = {
   name: 'Jasmeet Singh',
   email: 'jasmeetsingh1710@gmail.com',
@@ -106,7 +109,7 @@ export const experience: Job[] = [
 
 export const skills: Record<string, string[]> = {
   backend: ['Node.js', 'Express.js', 'Next.js', 'PHP', 'REST APIs'],
-  frontend: ['HTML', 'CSS', 'JavaScript', 'React.js', 'Tailwind CSS', 'Bootstrap'],
+  frontend: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React.js', 'Tailwind CSS', 'Bootstrap'],
   databases: ['PostgreSQL', 'MySQL', 'MongoDB'],
   languages: ['C', 'C++', 'Java', 'Python'],
   tools: ['Git', 'GitHub', 'Postman', 'Arcjet'],
