@@ -1,5 +1,4 @@
 import { education, type Course } from '@/lib/data'
-import { Certificates } from './Certificates'
 import { Spots } from './Spots'
 import { styles } from './ui'
 
@@ -44,7 +43,6 @@ export function Education() {
           ))}
         </Spots>
       </div>
-      <Certificates />
     </section>
   )
 }

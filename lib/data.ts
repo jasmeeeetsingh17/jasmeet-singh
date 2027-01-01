@@ -13,7 +13,6 @@ export type Project = {
 }
 export type Job = { id: string; role: string; org: string; dates: string; points: string[] }
 export type Course = { id: string; name: string; place: string; dates: string; score?: string; status?: [string, string] }
-export type Certificate = { id: string; name: string; issuer: string; skills: string[]; mark: string }
 
 
 const gh = 'https://github.com/jasmeeeetsingh17'
@@ -124,9 +123,9 @@ export const education: Course[] = [
   { id: 'class-10', name: 'Secondary (10th)', place: 'Manav Sthali School, Rajender Nagar, Delhi', dates: '2020 to 2021', score: '8.8' },
 ]
 
-// `mark` is the symbol on the 3D seal.
-export const certificates: Certificate[] = [
-  { id: 'postman', name: 'Postman API Fundamentals Student Expert', issuer: 'Postman', skills: ['REST APIs', 'Postman'], mark: '{ }' },
-  { id: 'nptel', name: 'The Joy of Computing using Python', issuer: 'NPTEL', skills: ['Python'], mark: '>>>' },
-]
-
+// The About me cards. `tools` are the ones used across the featured projects.
+export const about = {
+  intro: 'I’m a backend and full-stack developer. I’ve built and deployed three full-stack apps, and finished two development internships.',
+  more: 'Right now I’m studying for my MCA in New Delhi.',
+  tools: ['TypeScript', 'React.js', 'Next.js', 'Express.js', 'PostgreSQL', 'Tailwind CSS'],
+}

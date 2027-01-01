@@ -21,7 +21,7 @@ function BigName() {
 
 export function Footer() {
   return (
-    <footer className="glow wrap pt-14 pb-[calc(1.5rem+var(--tabs)+env(safe-area-inset-bottom))] sm:pt-24 lg:pb-8">
+    <footer className="glow wrap pt-14 pb-[calc(1.5rem+var(--dock))] sm:pt-24 lg:pb-8">
       <div className="glass rise rounded-3xl p-5 sm:p-8 lg:p-10">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">

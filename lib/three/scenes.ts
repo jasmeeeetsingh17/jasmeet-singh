@@ -1,16 +1,12 @@
 // The 3D scenes below the hero. They share one renderer, which draws each visible scene in turn
 // and copies the result to that scene's own canvas. Scenes off screen cost nothing.
 import {
-  ACESFilmicToneMapping, BoxGeometry, CanvasTexture, CylinderGeometry, Group, InstancedMesh, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, NoToneMapping, PCFShadowMap,
-  PlaneGeometry, Raycaster, Scene, SRGBColorSpace, type Texture, TorusGeometry, Vector2, WebGLRenderer,
+  ACESFilmicToneMapping, BoxGeometry, InstancedMesh, MeshStandardMaterial, Object3D, PerspectiveCamera, NoToneMapping,
+  PCFShadowMap, Raycaster, Scene, type Texture, Vector2, WebGLRenderer,
 } from 'three'
-import type { Certificate } from '../data'
 import { disposeAll } from './dispose'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { screen } from './screen'
-import { word } from './sprites'
-import { ACCENT, castShadows, hot, keyLight, metal, prepare, studio } from './look'
+import { ACCENT, castShadows, keyLight, prepare, studio } from './look'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
@@ -18,7 +14,6 @@ const follow = (dt: number, speed: number) => 1 - Math.exp(-dt * speed)
 // What each scene needs to be told.
 export type SceneOptions = {
   screen: { image: string }
-  certificates: { items: Certificate[] }
   wave: Record<string, never>
 }
 export type SceneKind = keyof SceneOptions
@@ -206,133 +201,10 @@ export async function mountScene<K extends SceneKind>(canvas: HTMLCanvasElement,
   }
 }
 
-/* Helpers */
-
-// The printed face of a certificate plaque.
-function plaque(c: Certificate, back: boolean) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1088
-  canvas.height = 664
-  const g = canvas.getContext('2d')!
-  const shade = g.createLinearGradient(0, 0, 1088, 664)
-  shade.addColorStop(0, '#262a33')
-  shade.addColorStop(1, '#101217')
-  g.fillStyle = shade
-  g.fillRect(0, 0, 1088, 664)
-  g.strokeStyle = ACCENT
-  g.lineWidth = 3
-  g.strokeRect(28, 28, 1032, 608)
-  const type = (weight: number, size: number) => { g.font = `${weight} ${size}px "Archivo Variable", system-ui, sans-serif` }
-  g.fillStyle = '#b6bcc7'
-  type(500, 42)
-  g.fillText(back ? 'Skills' : c.issuer, 84, 128)
-  g.fillStyle = '#ffffff'
-  type(800, back ? 84 : 74)
-  const lines = back ? c.skills : wrap(g, c.name, 640)
-  lines.forEach((l, i) => g.fillText(l, 84, (back ? 260 : 236) + i * (back ? 104 : 84)))
-  const map = new CanvasTexture(canvas)
-  map.colorSpace = SRGBColorSpace
-  map.anisotropy = 8
-  return map
-}
-
-function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
-  const lines: string[] = []
-  for (const w of text.split(' ')) {
-    const last = lines[lines.length - 1]
-    if (last && g.measureText(`${last} ${w}`).width <= width) lines[lines.length - 1] = `${last} ${w}`
-    else lines.push(w)
-  }
-  return lines
-}
-
 /* Scenes */
 
 const kinds: Kinds = {
   screen,
-
-  // Each certificate is a plaque. `set` takes the one to bring forward and the side to show, as in "postman|back".
-  certificates(scene, camera, { items, still }) {
-    const W = 3.4
-    const H = 2.15
-    const root = new Group()
-    scene.add(root)
-    const plate = new RoundedBoxGeometry(W, H, 0.14, 5, 0.07)
-    const edge = new RoundedBoxGeometry(W + 0.03, H + 0.03, 0.04, 3, 0.018)
-    const face = new PlaneGeometry(W - 0.2, H - 0.2)
-    const disc = new CylinderGeometry(0.36, 0.36, 0.1, 48)
-    const rim = new TorusGeometry(0.36, 0.035, 10, 60)
-    const tooth = new RoundedBoxGeometry(0.075, 0.1, 0.09, 2, 0.02)
-    const tail = new BoxGeometry(0.17, 0.5, 0.03)
-    const cards = items.map((c) => {
-      const g = new Group()
-      g.userData.id = c.id
-      const trim = hot(0.4)
-      g.add(new Mesh(plate, metal()), new Mesh(edge, trim))
-      for (const back of [false, true]) {
-        const map = plaque(c, back)
-        const m = new Mesh(face, new MeshStandardMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.4, roughness: 0.5, metalness: 0.1 }))
-        m.position.z = back ? -0.073 : 0.073
-        if (back) m.rotation.y = Math.PI
-        g.add(m)
-      }
-      // The seal stands off the front.
-      const seal = new Group()
-      seal.position.set(W / 2 - 0.62, -H / 2 + 0.68, 0.13)
-      const pale = new MeshStandardMaterial({ color: '#eef0f4', roughness: 0.35, metalness: 0.15 })
-      const body = new Mesh(disc, pale)
-      body.rotation.x = Math.PI / 2
-      seal.add(body, new Mesh(rim, hot(1)))
-      for (let i = 0; i < 24; i++) {
-        const m = new Mesh(tooth, pale)
-        const a = (i / 24) * Math.PI * 2
-        m.position.set(Math.cos(a) * 0.41, Math.sin(a) * 0.41, 0)
-        m.rotation.z = a - Math.PI / 2
-        seal.add(m)
-      }
-      for (const side of [-1, 1]) {
-        const m = new Mesh(tail, hot(0.5))
-        m.position.set(side * 0.15, -0.5, -0.04)
-        m.rotation.z = side * 0.22
-        seal.add(m)
-      }
-      const mark = word(c.mark, 0.36)
-      const sign = new Mesh(new PlaneGeometry(...(mark.userData.size as [number, number])), new MeshBasicMaterial({ map: mark.material.map, color: '#14161a', transparent: true, toneMapped: false }))
-      sign.position.z = 0.056
-      seal.add(sign)
-      g.add(seal)
-      root.add(g)
-      return { id: c.id, g, trim, angle: 0, rest: 0, level: 0 }
-    })
-    let active = items[0].id
-    let over: string | null = null
-    return {
-      targets: cards.map((c) => c.g),
-      hover(id) { over = id },
-      set(value) {
-        const [id, side] = value.split('|')
-        active = id
-        cards.forEach((c) => { c.rest = c.id === id && side === 'back' ? Math.PI : 0 })
-      },
-      fit(aspect) { camera.position.set(0.15, 0.4, Math.max(8.6, 11.6 / aspect)); camera.lookAt(0.15, 0.2, 0) },
-      update({ dt, time: t, pointer }) {
-        const k = follow(dt, still ? 99 : 5)
-        const first = cards.findIndex((c) => c.id === active)
-        cards.forEach((c, i) => {
-          const behind = (i - first + cards.length) % cards.length
-          const at = behind === 0 ? 1 : 0
-          c.level += (at - c.level) * k
-          c.angle += (c.rest - c.angle) * k
-          const lift = over === c.id ? 0.12 : 0
-          c.g.position.x += ((at ? -0.5 : 0.5 + behind * 0.65) - c.g.position.x) * k
-          c.g.position.y += ((at ? -0.12 : 0.2 + behind * 0.42) + lift + Math.sin(t * 0.9 + i * 2) * 0.05 - c.g.position.y) * k
-          c.g.position.z += ((at ? 0.9 : -behind * 1.3) - c.g.position.z) * k
-          c.g.rotation.set(pointer.y * 0.04, c.angle + pointer.x * 0.07 * c.level - 0.22 - (1 - c.level) * 0.2, 0)
-          c.trim.emissiveIntensity = 0.3 + c.level * 0.9 + (over === c.id ? 0.8 : 0)
-        })
-      },
-    }
-  },
 
   // A field of blocks that ripples, and rises under the pointer.
   wave(scene, camera) {
