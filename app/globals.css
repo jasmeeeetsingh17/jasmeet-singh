@@ -52,10 +52,10 @@
 .stage:active { cursor: grabbing; }
 .stage.on { opacity: 1; }
 
-/* The phone tab bar. `--tabs` is its height; the page leaves that much room at the bottom. */
-:root { --tabs: 3.75rem; }
+/* The phone menu floats at the bottom. `--tabs` is its height; `--dock` is the room the page leaves for it. */
+:root { --tabs: 3.75rem; --dock: calc(var(--tabs) + max(.75rem, env(safe-area-inset-bottom))); }
 @media (max-height: 30rem) { :root { --tabs: 2.75rem; } .tab svg { display: none; } }
-@media (min-width: 64rem) { :root { --tabs: 0rem; } }
+@media (min-width: 64rem) { :root { --dock: 0rem; } }
 
 /* A phone held sideways: the first screen has to fit in very little height. */
 @custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
@@ -67,8 +67,11 @@
 }
 
 /* A row of cards that is swiped sideways on phones. */
-.swipe { scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* `relative` keeps screen-reader text in the cards from widening the page. */
+.swipe { position: relative; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .swipe::-webkit-scrollbar { display: none; }
+/* A swipe that starts on a 3D model still moves the row. */
+.swipe .stage { touch-action: auto; }
 
 /* Glass: a see-through panel with a light edge. It blurs the glow that sits behind each section. */
 :root { --pane: rgb(28 31 38 / .55); --edge: rgb(255 255 255 / .14); --shine: rgb(255 255 255 / .09); --drop: rgb(0 0 0 / .3); --orb: rgb(150 165 195 / .13); }
@@ -112,18 +115,11 @@
 .big-name { font-size: min(9.9vw - 2.7px, 8.4rem); line-height: 1.25; font-stretch: 125%; }
 .big-name .letter { display: block; color: transparent; background: linear-gradient(var(--color-soft), transparent 105%); -webkit-background-clip: text; background-clip: text; opacity: .55; }
 
-/* My name in the header: on hover each letter rolls up and an orange copy takes its place, one after another. */
-.roll { display: inline-flex; overflow: clip; line-height: 1.5; }
-.roll > span { position: relative; white-space: pre; transition: translate .4s cubic-bezier(.3, 1.2, .5, 1) calc(var(--i) * 22ms); }
-.roll > span::after { content: attr(data-letter); position: absolute; top: 100%; left: 0; color: var(--color-hot); }
-.name:focus-visible .roll > span { translate: 0 -100%; }
-@media (hover: hover) { .name:hover .roll > span { translate: 0 -100%; } }
-
 /* A line that draws itself under a link. */
 .underlined { background: linear-gradient(var(--color-hot), var(--color-hot)) 0 calc(100% - .5rem) / 0 2px no-repeat; transition: background-size .3s, color .3s; }
 .underlined:hover { background-size: 100% 2px; }
 
-/* Small glass cards with a light that follows the pointer behind them. */
+/* Small glass cards, as in Skills and About me, with a light that follows the pointer behind them. */
 .spot { position: relative; isolation: isolate; }
 .spot::before, .spot::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
 .spot::before { opacity: 0; transition: opacity .3s; background: radial-gradient(14rem circle at var(--x, 50%) var(--y, 50%), var(--color-accent), transparent 70%); }

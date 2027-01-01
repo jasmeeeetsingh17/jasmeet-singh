@@ -1,3 +1,4 @@
+import { About } from '@/components/About'
 import { Contact } from '@/components/Contact'
 import { Education } from '@/components/Education'
 import { Experience } from '@/components/Experience'
@@ -12,7 +13,7 @@ export default function Page() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-accent focus:p-3 focus:text-coal">Skip to content</a>
       <Header />
-      <main id="main"><Hero /><Projects /><Experience /><Skills /><Education /><Contact /></main>
+      <main id="main"><Hero /><Projects /><Experience /><Skills /><Education /><About /><Contact /></main>
       <Footer />
     </>
   )
