@@ -63,7 +63,7 @@
 /* On phones a group of small cards becomes one card with lines between its rows. */
 @media (max-width: 39.99rem) {
   .bundle > *::before, .bundle > *::after { content: none !important; }
-  .bundle > * + * { border-top: 1px solid var(--edge); }
+  .bundle:not(.plain) > * + * { border-top: 1px solid var(--edge); }
 }
 
 /* A row of cards that is swiped sideways on phones. */
