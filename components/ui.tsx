@@ -18,9 +18,11 @@ export function Ext({ href, className, children }: { href: string; className?: s
   return <a href={href} target="_blank" rel="noreferrer" className={className}>{children}</a>
 }
 
-// A project's technologies, as small tags.
-export function Tags({ list, className }: { list: string[]; className?: string }) {
-  return <ul className={`flex flex-wrap gap-1.5 sm:gap-2 ${className ?? ''}`}>{list.map((s) => <li key={s} className="rounded-full border border-(--edge) bg-ink/5 px-2.5 py-0.5 text-[13px] sm:px-3 sm:text-sm text-soft">{s}</li>)}</ul>
+// A project's technologies, as small tags. With `cap`, phones show that many and count the rest.
+export function Tags({ list, cap = list.length, className }: { list: string[]; cap?: number; className?: string }) {
+  const tag = 'rounded-full border border-(--edge) bg-ink/5 px-2.5 py-0.5 text-[13px] sm:px-3 sm:text-sm text-soft'
+  const more = list.length - cap
+  return <ul className={`flex flex-wrap gap-1.5 sm:gap-2 ${className ?? ''}`}>{list.map((s, i) => <li key={s} className={`${tag} ${i < cap ? '' : 'max-sm:hidden'}`}>{s}</li>)}{more > 0 && <li className={`${tag} sm:hidden`}>+{more}<span className="sr-only"> more, listed under Features</span></li>}</ul>
 }
 
 // The arrow on links that leave the site.

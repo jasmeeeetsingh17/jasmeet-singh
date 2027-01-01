@@ -14,13 +14,13 @@ export function Experience() {
             <span aria-hidden="true" className="absolute top-2 -left-7 size-4 rounded-full border-[3px] border-accent bg-page sm:-left-14 sm:size-6 sm:border-4" />
             <div className="lg:sticky lg:top-28 lg:self-start">
               <p className="font-semibold text-hot">{j.dates}</p>
-              <h3 className="mt-2 text-3xl font-extrabold [font-stretch:115%] sm:text-4xl">{j.org}</h3>
-              <p className="mt-2 text-lg text-soft">{j.role}</p>
+              <h3 className="mt-1 text-2xl font-extrabold sm:mt-2 [font-stretch:115%] sm:text-4xl">{j.org}</h3>
+              <p className="mt-1 text-soft sm:mt-2 sm:text-lg">{j.role}</p>
             </div>
-            <Spots as="ul" className="bundle grid max-sm:glass max-sm:rounded-3xl max-sm:px-5 sm:gap-4 sm:grid-cols-2 sm:gap-6">
+            <Spots as="ul" className="bundle grid max-sm:glass max-sm:rounded-3xl max-sm:px-4 sm:grid-cols-2 sm:gap-6">
               {j.points.map((x) => (
-                <li key={x} className="spot rise flex gap-3.5 py-4 sm:gap-4 sm:rounded-3xl sm:p-6">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-6 shrink-0 fill-none stroke-accent stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
+                <li key={x} className="spot rise flex gap-3 py-3.5 max-sm:text-base max-sm:leading-normal sm:gap-4 sm:rounded-3xl sm:p-6">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="mt-0.5 size-5 shrink-0 sm:size-6 fill-none stroke-accent stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
                   <span>{x}</span>
                 </li>
               ))}

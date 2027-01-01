@@ -24,8 +24,8 @@ export function Hero() {
       <canvas key={theme} ref={canvas} aria-hidden="true" className={`stage absolute inset-0 size-full ${ready ? 'on' : ''}`} />
       <div className="wrap pointer-events-none relative pb-6 sm:pb-10 short:pb-4 lg:pb-0">
         <h1 className="text-[clamp(3rem,7.4vw,7.25rem)] max-[21rem]:text-[2.6rem] short:text-5xl leading-[.92]"><span className="enter block">Jasmeet</span> <span className="enter block [--i:1]">Singh</span></h1>
-        <p className="enter mt-4 max-w-sm text-xl leading-snug [--i:2] max-[21rem]:mt-3 max-[21rem]:text-base sm:mt-6 short:mt-3 short:text-lg lg:max-w-md">Backend and full-stack developer in Delhi. I build APIs, databases and the apps on top of them.</p>
-        <div className="enter pointer-events-auto mt-5 [--i:3] flex w-fit flex-wrap gap-2 max-[21rem]:flex-nowrap max-[21rem]:text-[15px] sm:mt-8 sm:gap-3 short:mt-3">
+        <p className="enter mt-4 max-w-sm text-xl leading-snug [--i:2] max-[21rem]:mt-3 max-[21rem]:text-base sm:mt-6 short:mt-3 short:text-lg lg:max-w-md"><span className="max-sm:block max-sm:text-[1.0625rem] max-sm:font-semibold max-[21rem]:text-base">Backend and full-stack developer in Delhi.</span> <span className="max-sm:mt-1 max-sm:block max-sm:text-base max-sm:text-balance max-sm:text-soft">I build APIs, databases and the apps on top of them.</span></p>
+        <div className="enter pointer-events-auto mt-5 [--i:3] grid grid-cols-2 gap-2.5 max-[21rem]:text-[15px] sm:flex sm:w-fit sm:flex-wrap sm:mt-8 sm:gap-3 short:mt-3">
           <a href="#projects" className={`${styles.primary} max-sm:px-5`}>See projects</a>
           <a href="#contact" className={`${styles.outline} bg-page/30 backdrop-blur-md max-sm:px-5`}>Contact me</a>
         </div>
