@@ -140,7 +140,7 @@ export function mountLetters(canvas: HTMLCanvasElement, still = false) {
     if (w >= 1024) { root.position.set(vw * 0.23, 0.1, 0); root.scale.setScalar(Math.min(1.1, vw / 14)) } else if (w > h * 1.3) { root.position.set(vw * 0.25, 0, 0); root.scale.setScalar(Math.min(1.1, vw / 15)) } else {
       // The header takes 56px; the name, text, buttons and tab bar about 320px. The model gets the space between.
       const px = 9.1 / h
-      const free = (h - 376) * px
+      const free = (h - (w < 340 ? 416 : 376)) * px // the text wraps more on the narrowest phones
       root.position.set(0, 4.55 - 56 * px - free / 2, 0)
       root.scale.setScalar(Math.min(1.05, vw / 7, free / 4.6))
     }
