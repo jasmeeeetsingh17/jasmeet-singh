@@ -38,7 +38,8 @@ export function Footer() {
             </span>
           </a>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-4 lg:grid-cols-4">
+        {/* Phones have these same links just above, in Contact. */}
+        <div className="mt-8 grid grid-cols-2 gap-4 max-sm:hidden lg:grid-cols-4">
           <a href={`mailto:${me.email}`} className={tile}><Icon name="Email" className={icon} />Email</a>
           <Ext href={me.github} className={tile}><Icon name="GitHub" className={icon} />GitHub</Ext>
           <Ext href={me.linkedin} className={tile}><Icon name="LinkedIn" className={icon} />LinkedIn</Ext>
